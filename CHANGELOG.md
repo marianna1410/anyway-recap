@@ -2,6 +2,12 @@
 
 Each version is a commit on `main`. To go back to one: `git checkout <commit>`; once the project is on Vercel, every deployment can also be restored from the Vercel dashboard.
 
+## 0.5 · Phone layout
+
+- Below 600 px wide the prototype fills the screen: no frame, safe areas respected, no double-tap zoom.
+- Illustrations shrink on short screens; content scrolls instead of squeezing.
+- Button labels never wrap.
+
 ## 0.4 · Outro melody, home indicator
 
 - Outro: the mascot waves in place again (the walk-off from 0.3 is reverted).

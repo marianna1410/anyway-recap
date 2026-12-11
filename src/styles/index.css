@@ -20,6 +20,7 @@
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     overscroll-behavior: none;
+    touch-action: manipulation; /* no double-tap zoom while tapping through stories */
   }
 
   button {

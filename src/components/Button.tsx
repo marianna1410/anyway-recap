@@ -26,7 +26,7 @@ export function Button({ variant = 'primary', trailingIcon, className = '', chil
       className={`${stateLayer} ${variants[variant]} ${variant === 'text' ? '' : 'px-5'} inline-flex h-11 items-center justify-center gap-2 rounded-md text-action ${className}`}
       {...rest}
     >
-      <span>{children}</span>
+      <span className="whitespace-nowrap">{children}</span>
       {trailingIcon && <ArrowIcon className="shrink-0" />}
     </button>
   );

@@ -137,7 +137,7 @@ export default function App() {
         {view === 'welcome' ? (
           <motion.div
             key="welcome"
-            className="absolute inset-0"
+            className="absolute inset-0 overflow-y-auto"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: 0.3 } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -166,10 +166,12 @@ export default function App() {
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  className="absolute inset-0 flex flex-col"
+                  className="absolute inset-0 overflow-y-auto overscroll-contain"
                   aria-roledescription="story"
                   aria-label={STORY_NAMES[story]}
                 >
+                  {/* short screens scroll instead of squeezing the layout */}
+                  <div className="flex min-h-full flex-col">
                   {story === 'intro' && <Intro onNext={next} />}
                   {story === 'active' && <Habit data={ACTIVE} onNext={next} />}
                   {story === 'quiet' && <Habit data={QUIET} onNext={next} />}
@@ -188,6 +190,7 @@ export default function App() {
                       <ScrollOpened advice={advice} onNext={next} />
                     ))}
                   {story === 'outro' && <Outro onDone={close} />}
+                  </div>
                 </motion.section>
               </AnimatePresence>
             </div>

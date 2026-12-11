@@ -9,7 +9,7 @@ import { useFadeUp } from '../motion/kit';
 export function Welcome({ onStart }: { onStart: () => void }) {
   const fadeUp = useFadeUp();
   return (
-    <div className="flex h-full flex-col pt-2 pb-4">
+    <div className="flex min-h-full flex-col pt-2 pb-4">
       <motion.header {...fadeUp(0, 0)} className="flex h-11 shrink-0 items-center justify-between px-5">
         <img src={logo} width={44} height={44} alt="Anyway" draggable={false} />
         <p className="text-right text-caption text-muted">
