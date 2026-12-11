@@ -133,7 +133,73 @@ export const pageTurn: Voice = (c, out, t, noise) => {
   noiseBurst(c, out, noise, t + 0.4, { freq: 420, q: 0.8, type: 'lowpass', peak: 0.16, attack: 0.008, release: 0.09 });
 };
 
-/** Outro: a calm major chord, softly rolled. Placeholder until the melody is chosen. */
+/* ---------- Outro melody: original, dreamy, about 5 s ---------- */
+
+const NOTE: Record<string, number> = {
+  Bb2: 116.54, D3: 146.83, F3: 174.61, A3: 220.0, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.0,
+  A4: 440.0, F5: 698.46, G5: 783.99, A5: 880.0, C6: 1046.5, D6: 1174.66, C7: 2093.0,
+};
+
+/** Music-box tine: soft fundamental, an octave, a tiny metallic attack. */
+function tine(c: BaseAudioContext, out: AudioNode, f: number, t: number, level: number, ring = 1.4) {
+  tone(c, out, f, 'sine', t, 0.085 * level, 0.004, ring);
+  tone(c, out, f * 2, 'sine', t, 0.02 * level, 0.003, ring * 0.45);
+  tone(c, out, f * 5.4, 'sine', t, 0.006 * level, 0.002, 0.12);
+}
+
+/** Pad: two slightly detuned voices per note, slow swell, through a warm low-pass. */
+function pad(c: BaseAudioContext, out: AudioNode, notes: string[], t: number, hold: number) {
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1300;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(1, t + 0.45);
+  g.gain.setValueAtTime(1, t + hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + hold + 1.3);
+  lp.connect(g).connect(out);
+  for (const n of notes) {
+    for (const detune of [-5, 5]) {
+      const o = c.createOscillator();
+      const v = c.createGain();
+      o.type = 'triangle';
+      o.frequency.value = NOTE[n];
+      o.detune.value = detune;
+      v.gain.value = 0.012;
+      o.connect(v).connect(lp);
+      o.start(t);
+      o.stop(t + hold + 1.4);
+    }
+  }
+}
+
+/**
+ * Outro: a short, dreamy goodbye. A music-box line drifts down and back up over a soft pad
+ * (Fmaj7 → Dm7 → B♭maj7 → F add9) and settles on the third. Each note echoes twice, quieter.
+ * Written for this prototype.
+ */
+export const dream: Voice = (c, out, t) => {
+  const e = 0.36; // one eighth at ~83 bpm
+  pad(c, out, ['F3', 'A3', 'C4', 'E4'], t, 4 * e);
+  pad(c, out, ['D3', 'F3', 'A3', 'C4'], t + 4 * e, 4 * e);
+  pad(c, out, ['Bb2', 'F3', 'A3', 'D4'], t + 8 * e, 2 * e);
+  pad(c, out, ['F3', 'C4', 'G4', 'A4'], t + 10 * e, 4 * e);
+
+  const line: Array<[number, string, number?]> = [
+    [0, 'C6'], [1, 'A5'], [2, 'F5', 1.8],
+    [4, 'G5'], [5, 'A5'], [6, 'C6'], [7, 'D6'],
+    [8, 'C6'], [9, 'A5'], [10, 'A5', 2.6], [10.5, 'C7', 1.2],
+  ];
+  for (const [at, n, ring] of line) {
+    const level = n === 'C7' ? 0.35 : 1;
+    tine(c, out, NOTE[n], t + at * e, level, ring ?? 1.4);
+    // echoes: a little softer and darker each time
+    tine(c, out, NOTE[n], t + at * e + e, level * 0.28, (ring ?? 1.4) * 0.7);
+    tine(c, out, NOTE[n], t + at * e + 2 * e, level * 0.1, (ring ?? 1.4) * 0.5);
+  }
+};
+
+/** Previous outro sound: a calm major chord, softly rolled. */
 export const chord: Voice = (c, out, t) => {
   [261.63, 329.63, 392.0, 523.25].forEach((f, i) => {
     const at = t + i * 0.07;

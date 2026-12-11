@@ -55,7 +55,7 @@ export function Device({ children }: { children: ReactNode }) {
           </div>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-[9px] left-1/2 z-10 h-[5px] w-[139px] -translate-x-1/2 rounded-full bg-black"
+            className="pointer-events-none absolute bottom-[9px] left-1/2 z-10 h-[5px] w-[139px] -translate-x-1/2 rounded-full bg-[#000]"
           />
         </div>
       </div>

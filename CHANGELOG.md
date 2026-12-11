@@ -2,12 +2,18 @@
 
 Each version is a commit on `main`. To go back to one: `git checkout <commit>`; once the project is on Vercel, every deployment can also be restored from the Vercel dashboard.
 
-## 0.3 · Motion fixes
+## 0.4 · Outro melody, home indicator
+
+- Outro: the mascot waves in place again (the walk-off from 0.3 is reverted).
+- Outro: a short original melody, a music box with soft echoes over a warm pad, synthesised like every other sound.
+- Desktop frame: the home indicator shows again (the reset Tailwind palette had dropped `bg-black`).
+
+## 0.3 · Motion fixes — `e137d60`
 
 - Welcome: the mascot waves with a raised arm drawn as one soft arc with a round tip, reaching mouth level (like the waving arm on the outro).
 - Active week: footprints walk top to bottom, the way the feet point.
 - Scroll: the parchment opens with a page-turn sound.
-- Outro: the mascot waves for a few seconds, lowers the arm and walks on along the path out of the picture, leaving fresh footprints.
+- Outro: the mascot walks on along the path out of the picture (reverted in 0.4).
 
 ## 0.2 · Screens, motion and sound — `2b3fc19`
 

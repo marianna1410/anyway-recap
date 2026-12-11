@@ -75,4 +75,5 @@ export const sound = {
   pop: () => play(voices.pop),
   pageTurn: () => play(voices.pageTurn),
   chord: () => play(voices.chord),
+  dream: () => play(voices.dream),
 };

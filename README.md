@@ -10,8 +10,8 @@ Designed in Figma by Marianna and built from that file screen by screen: colours
 
 - **Welcome → 6 stories → Welcome.** Intro, active week, quiet week, journaling, a scroll with advice, outro.
 - **Story navigation.** Tap the left third to go back and the rest to go forward; buttons, fields and scrolls never page. On desktop the same with the mouse, plus ← → and Esc.
-- **Motion with a purpose.** A flashlight beam lights up the footprints behind you; steps walk in, the weekly tag pops and the total counts up by six; a quiet week arrives gently; a scroll unties and unrolls; the mascot waves goodbye and walks on along the path. Only `transform` and `opacity` are animated. With *reduce motion* turned on, screens appear in their final state.
-- **Sound.** Quiet and short: a bell on Start, footsteps, counting ticks, a page turn, a chord at the end. All of it is synthesised in the browser with the Web Audio API, so there are no audio files and no third-party licences. A toggle in the recap header remembers your choice.
+- **Motion with a purpose.** A flashlight beam lights up the footprints behind you; steps walk in, the weekly tag pops and the total counts up by six; a quiet week arrives gently; a scroll unties and unrolls; the mascot waves goodbye. Only `transform` and `opacity` are animated. With *reduce motion* turned on, screens appear in their final state.
+- **Sound.** Quiet and short: a bell on Start, footsteps, counting ticks, a page turn, and a short dreamy music-box melody at the end. All of it is synthesised in the browser with the Web Audio API, so there are no audio files and no third-party licences. A toggle in the recap header remembers your choice.
 - **Accessibility.** Labelled controls, visible focus, a live region that announces each story, keyboard navigation.
 - **Desktop and phone.** On a wide screen the prototype sits in an iPhone frame (393 × 852) on paper; on a phone it fills the screen.
 
