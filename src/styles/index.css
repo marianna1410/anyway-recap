@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/roboto-serif/opsz.css';
+@import './tokens.css';
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+  }
+
+  button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Paper: canvas colour + Figma `grain/paper` noise tile + the painted sand header */
+.paper {
+  background-color: var(--color-canvas);
+  background-image: url('../assets/bitmaps/grain.png'), url('../assets/bitmaps/header.webp');
+  background-size:
+    256px 256px,
+    100% auto;
+  background-repeat: repeat, no-repeat;
+  background-position:
+    0 0,
+    top center;
+}
+
+/* Page behind the phone frame: paper colour and grain only */
+.paper-plain {
+  background-color: var(--color-canvas);
+  background-image: url('../assets/bitmaps/grain.png');
+  background-size: 256px 256px;
+}
+
+/* Illustrations: soft feathered edges, like the blurred mask rect in Figma */
+.scene-mask {
+  -webkit-mask-image: url('../assets/bitmaps/scene-mask.png');
+  mask-image: url('../assets/bitmaps/scene-mask.png');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

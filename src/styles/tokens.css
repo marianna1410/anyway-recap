@@ -1,0 +1,131 @@
+/*
+ * Design tokens from Figma «Pet project_Anyway».
+ * Primitives → :root, semantic Tokens → Tailwind @theme (so `bg-accent`, `text-muted`, `rounded-md` work).
+ * Names mirror Figma variables: color/ink → --color-ink, radius/md → --radius-md.
+ * Spacing needs no override: Tailwind's 4px scale equals Figma spacing/1…12 (p-5 = 20px).
+ */
+:root {
+  --warm-25: #fcfbf8;
+  --warm-50: #fbf8f2;
+  --warm-100: #f3efe6;
+  --warm-200: #e6e1d6;
+  --warm-300: #d1ccc5;
+  --warm-400: #8f8579;
+  --warm-500: #756b5f;
+  --warm-600: #5e554d;
+  --warm-900: #232123;
+  --mist-100: #e5e8eb;
+  --sand-200: #e7dfcc;
+  --sand-300: #e3d2a9;
+  --sand-700: #8e6b48;
+  --blue-600: #1f59a7;
+  --blue-700: #1b4889;
+  --black-8: #23212314;
+  --black-12: #2321231f;
+  --black-40: #23212366;
+}
+
+@theme {
+  --color-*: initial;
+  --color-canvas: var(--warm-100);
+  --color-surface: var(--warm-25);
+  --color-ink: var(--warm-900);
+  --color-muted: var(--warm-600);
+  --color-subtle: var(--warm-500);
+  --color-on-ink: var(--warm-100);
+  --color-on-accent: var(--warm-50);
+  --color-line: var(--warm-400);
+  --color-line-subtle: var(--warm-300);
+  --color-focus: var(--warm-900);
+  --color-accent: var(--blue-600);
+  --color-accent-pressed: var(--blue-700);
+  --color-track: var(--warm-200);
+  --color-chip-habit: var(--sand-200);
+  --color-badge: var(--sand-300);
+  --color-badge-border: var(--sand-700);
+  --color-state-hover: var(--black-8);
+  --color-state-pressed: var(--black-12);
+  --color-scrim: var(--black-40);
+  --color-transparent: transparent;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --shadow-overlay: 0 8px 24px var(--black-12);
+
+  --font-serif: 'Roboto Serif Variable', 'Roboto Serif', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Text styles: Figma text/* → utility classes with the same names */
+@utility text-numeral {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 64px;
+  letter-spacing: -0.5px;
+}
+@utility text-display {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.5px;
+}
+@utility text-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.5px;
+}
+@utility text-title-sm {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.5px;
+}
+@utility text-sentence {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 32px;
+  letter-spacing: 0;
+}
+@utility text-action {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+}
+@utility text-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+}
+@utility text-body-semibold {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 24px;
+}
+@utility text-caption {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+@utility text-caption-semibold {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
