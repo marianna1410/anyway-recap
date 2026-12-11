@@ -14,7 +14,7 @@ export function Scene({ label, children }: { label: string; children: ReactNode 
     <div
       role="img"
       aria-label={label}
-      className="scene-mask relative mx-auto aspect-[353/300] shrink-0 [container-type:inline-size]"
+      className="scene-mask relative mx-auto aspect-[353/300] shrink-0 overflow-hidden [container-type:inline-size]"
       style={{ width: 'min(353px, 100%, var(--scene-max-w, 353px))' }}
     >
       <div className="absolute inset-0" style={{ '--k': 'calc(100cqw / 353)' } as CSSProperties}>

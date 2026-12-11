@@ -5,10 +5,11 @@ import { ArrowIcon } from './Icons';
    Hover and pressed use the state-layer tokens color/state-hover and color/state-pressed. */
 
 const stateLayer =
-  'relative isolate after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:transition-colors after:duration-150 hover:after:bg-state-hover active:after:bg-state-pressed transition-transform duration-150 ease-out active:scale-[0.98]';
+  'relative isolate after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:transition-colors after:duration-150 enabled:hover:after:bg-state-hover enabled:active:after:bg-state-pressed transition-[transform,background-color,color] duration-150 ease-out enabled:active:scale-[0.98] disabled:cursor-not-allowed';
 
+/* Disabled primary: the neutral pair from the tokens (color/track + color/subtle), like the neutral tag. */
 const variants = {
-  primary: 'bg-accent text-on-accent',
+  primary: 'bg-accent text-on-accent disabled:bg-track disabled:text-subtle',
   secondary: 'border border-line text-ink',
   text: 'text-ink px-2',
 } as const;

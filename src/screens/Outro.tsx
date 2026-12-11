@@ -57,7 +57,7 @@ export function OutroScene() {
 /* Figma «Recap · Outro · D.4» */
 export function Outro({ onDone }: { onDone: () => void }) {
   const fadeUp = useFadeUp();
-  useTimeline([[0.25, () => sound.dream()]]);
+  useTimeline([[0.25, () => sound.chord()]]);
   return (
     <>
       <main className="flex flex-1 flex-col items-center justify-center gap-6">

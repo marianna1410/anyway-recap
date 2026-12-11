@@ -71,3 +71,29 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* Inside the phone the content scrolls like on iOS: no classic desktop scrollbars,
+   and no flashes while entrance animations briefly move elements past the edge. */
+.scroll-quiet {
+  scrollbar-width: none;
+}
+.scroll-quiet::-webkit-scrollbar {
+  display: none;
+}
+
+/* Long journal answers: a thin warm scrollbar in the field instead of the system one */
+.scroll-field {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-badge-border) 55%, transparent) transparent;
+}
+.scroll-field::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-field::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 10px 0;
+}
+.scroll-field::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-badge-border) 55%, transparent);
+  border-radius: 9999px;
+}

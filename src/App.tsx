@@ -137,7 +137,7 @@ export default function App() {
         {view === 'welcome' ? (
           <motion.div
             key="welcome"
-            className="absolute inset-0 overflow-y-auto"
+            className="scroll-quiet absolute inset-0 overflow-x-hidden overflow-y-auto"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: 0.3 } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -147,7 +147,7 @@ export default function App() {
         ) : (
           <motion.div
             key="recap"
-            className="no-select absolute inset-0 flex flex-col pt-2 pb-4"
+            className="no-select absolute inset-0 flex flex-col pt-2"
             onClick={onStageClick}
             initial={{ opacity: 0, scale: reduce ? 1 : 0.985 }}
             animate={{ opacity: 1, scale: 1, transition: { duration: 0.35, ease: EASE_OUT } }}
@@ -166,12 +166,13 @@ export default function App() {
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  className="absolute inset-0 overflow-y-auto overscroll-contain"
+                  className="scroll-quiet absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain"
                   aria-roledescription="story"
                   aria-label={STORY_NAMES[story]}
                 >
-                  {/* short screens scroll instead of squeezing the layout */}
-                  <div className="flex min-h-full flex-col">
+                  {/* Short screens scroll instead of squeezing the layout. overflow: clip keeps entrance
+                      motion (elements rising into place) from ever creating scrollable overflow. */}
+                  <div className="flex min-h-full flex-col overflow-clip pb-4">
                   {story === 'intro' && <Intro onNext={next} />}
                   {story === 'active' && <Habit data={ACTIVE} onNext={next} />}
                   {story === 'quiet' && <Habit data={QUIET} onNext={next} />}

@@ -2,6 +2,13 @@
 
 Each version is a commit on `main`. To go back to one: `git checkout <commit>`; once the project is on Vercel, every deployment can also be restored from the Vercel dashboard.
 
+## 0.6 · Desktop polish, journaling
+
+- No scrollbar flashes: illustrations clip their own moving layers, entrance motion stays inside its container, and the phone frame hides desktop scrollbars like iOS does.
+- Journaling: fields grow with the answer from 2 to 4 lines, then scroll with a thin warm scrollbar instead of the system one.
+- Journaling: Save stays disabled until at least one answer has text.
+- Outro: back to the calm chord while the music track is being chosen.
+
 ## 0.5 · Phone layout
 
 - Below 600 px wide the prototype fills the screen: no frame, safe areas respected, no double-tap zoom.
