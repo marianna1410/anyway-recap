@@ -17,7 +17,7 @@ OUT = ROOT / "design" / "sounds"
 OUT.mkdir(parents=True, exist_ok=True)
 JS = (ROOT / "node_modules" / ".cache" / "sounds" / "voices.js").read_text()
 RATE = 44100
-LENGTHS = {"chime": 1.6, "step": 0.3, "softStep": 0.3, "tick": 0.15, "pop": 0.3, "pageTurn": 0.9, "chord": 2.8, "dream": 7.5}
+LENGTHS = {"chime": 1.6, "step": 0.3, "softStep": 0.3, "tick": 0.15, "pop": 0.3, "pageTurn": 0.9, "chord": 2.8}
 names = sys.argv[1:] or list(LENGTHS)
 
 RENDER = """async ([name, seconds, rate]) => {

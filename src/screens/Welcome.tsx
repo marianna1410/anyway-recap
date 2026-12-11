@@ -40,7 +40,16 @@ export function Welcome({ onStart }: { onStart: () => void }) {
           </Button>
         </motion.div>
         <motion.p {...fadeUp(0.66, 0)} className="text-center text-caption text-muted">
-          © 2026 · All rights reserved
+          © 2026 · All rights reserved ·{' '}
+          {/* CC BY 4.0 attribution for the outro music, given by link (license §3(a)(2)) */}
+          <a
+            href="https://github.com/marianna1410/anyway-recap#credits"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xs underline decoration-line-subtle underline-offset-2 transition-colors hover:text-ink"
+          >
+            Music credits
+          </a>
         </motion.p>
       </div>
     </div>

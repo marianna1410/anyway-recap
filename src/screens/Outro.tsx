@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import sky from '../assets/figma/outro-sky.svg';
 import land from '../assets/figma/outro-land.svg';
@@ -57,7 +58,9 @@ export function OutroScene() {
 /* Figma «Recap · Outro · D.4» */
 export function Outro({ onDone }: { onDone: () => void }) {
   const fadeUp = useFadeUp();
-  useTimeline([[0.25, () => sound.chord()]]);
+  // background music while the outro is on screen; it fades out on Done, close or going back
+  useTimeline([[0.25, () => sound.music.play()]]);
+  useEffect(() => () => sound.music.stop(), []);
   return (
     <>
       <main className="flex flex-1 flex-col items-center justify-center gap-6">

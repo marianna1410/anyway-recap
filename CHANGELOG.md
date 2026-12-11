@@ -2,6 +2,13 @@
 
 Each version is a commit on `main`. To go back to one: `git checkout <commit>`; once the project is on Vercel, every deployment can also be restored from the Vercel dashboard.
 
+## 1.0 · Release
+
+- Outro: "The Path of the Goblin King" by Kevin MacLeod (CC BY 4.0) plays quietly as background music, from 0:16, and fades out when the outro is left or sound is turned off.
+- Welcome: a "Music credits" link in the footer leads to the attribution in this repository.
+- Sharing: page description, favicon, home-screen icon, Open Graph image for LinkedIn and messengers.
+- Live at https://anyway-recap.vercel.app
+
 ## 0.6 · Desktop polish, journaling
 
 - No scrollbar flashes: illustrations clip their own moving layers, entrance motion stays inside its container, and the phone frame hides desktop scrollbars like iOS does.
