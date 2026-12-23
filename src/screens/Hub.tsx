@@ -9,8 +9,9 @@ import { useFadeUp } from '../motion/kit';
 import { preloadGift } from './gift/preload';
 
 const PROTOTYPES = [
-  { id: 'recap', title: 'Weekly recap', text: 'A story-style look back at\u00a0the\u00a0week.', art: mapAsset, size: 62, bg: 'bg-accent' },
-  { id: 'gift', title: 'Gift ceremony', text: 'Day 30 of a habit opens a promised\u00a0gift.', art: giftAsset, size: 56, bg: 'bg-success' },
+  { id: 'recap', title: 'Weekly recap', text: 'A story-style look back at\u00a0the\u00a0week.', art: mapAsset, size: 62, shift: 'none', bg: 'bg-accent' },
+  { id: 'gift', title: 'Gift ceremony', text: 'Day 30 of a habit opens a promised\u00a0gift.', art: giftAsset, size: 56, shift: '1.1px -4.1px', // the drawing sits low in its frame
+    bg: 'bg-success' },
 ] as const;
 
 /* Card outline on hover: 2 px, drawn by hand like the icons, with an overshoot where the pencil comes back */
@@ -70,7 +71,7 @@ export function Hub({ onOpen }: { onOpen: (id: 'recap' | 'gift') => void }) {
                     <path d={OUTLINE} fill="none" stroke="var(--color-ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                   </svg>
                   <span className={`grid size-[88px] shrink-0 place-items-center rounded-md ${p.bg}`}>
-                    <img src={p.art} width={p.size} height={p.size} alt="" draggable={false} />
+                    <img src={p.art} width={p.size} height={p.size} alt="" draggable={false} style={{ translate: p.shift }} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="text-subheading text-ink">{p.title}</span>

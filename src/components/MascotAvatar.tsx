@@ -11,7 +11,7 @@ import quietBody from '../assets/figma/mascot-quiet-body.svg';
 import quietArm from '../assets/figma/mascot-quiet-arm.svg';
 import { EASE_IN_OUT, EASE_OUT } from '../motion/kit';
 
-/* Mascot avatar (Figma «Mascot avatar»): circle in color/chip-habit, the figure is clipped by it.
+/* Mascot avatar (Figma «Mascot avatar»): circle in color/chip-habit, a shade darker (color/badge) on the hub, the figure is clipped by it.
    Head, eyes, body and the right arm are separate layers so they can move on their own. */
 const sets: Record<96 | 48, { head: string; eyes: string; body: string; arm: string; armRaised?: string }> = {
   96: { head: welcomeHead, eyes: welcomeEyes, body: welcomeBody, arm: welcomeArm, armRaised: welcomeArmRaised },
@@ -93,7 +93,7 @@ export function MascotAvatar({ size, behaviour = 'still', delay = 0 }: { size: 9
   return (
     <div
       ref={scope}
-      className="relative shrink-0 overflow-hidden rounded-full bg-chip-habit"
+      className={`relative shrink-0 overflow-hidden rounded-full ${size === 96 ? 'bg-badge' : 'bg-chip-habit'}`}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

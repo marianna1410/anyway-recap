@@ -70,7 +70,7 @@ Changes: excerpt 0:16–0:40, fade-in and fade-out, re-encoded at 96 kbps.
 > 'Tomorrow' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au\
 > https://creativecommons.org/licenses/by/4.0/
 
-Changes: excerpt from 1:28 to the end, short fade-in, re-encoded at 112 kbps.
+Changes: excerpt from 1:35 to the end, re-encoded at 112 kbps.
 
 **Fonts:** Inter and Roboto Serif, SIL Open Font License.
 

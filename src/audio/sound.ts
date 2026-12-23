@@ -70,14 +70,14 @@ export function unlockAudio() {
 /*
  * Music, both CC BY 4.0 (credits in README):
  *   outro: "The Path of the Goblin King" by Kevin MacLeod, 24 s from 0:16, low like background music.
- *   gift:  "Tomorrow" by Scott Buckley, from 1:28 to the end. Its loudest moment comes GIFT_PEAK seconds in.
+ *   gift:  "Tomorrow" by Scott Buckley, from 1:35 to the end. Its loudest moment comes GIFT_PEAK seconds in.
  * A track belongs to a moment on screen: if it loads late, or sound is switched off and on again, it joins
  * at the point it would have reached by then, so it never drifts away from the picture.
  */
-export const GIFT_PEAK = 5.97;
+export const GIFT_PEAK = 5.85;
 const TRACKS = {
   outro: { url: outroTrackUrl, level: 0.45, fadeIn: 0.8 },
-  gift: { url: giftTrackUrl, level: 0.6, fadeIn: 0.05 },
+  gift: { url: giftTrackUrl, level: 0.6, fadeIn: 1.8 },
 };
 type TrackName = keyof typeof TRACKS;
 const buffers: Partial<Record<TrackName, AudioBuffer>> = {};

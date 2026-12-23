@@ -107,8 +107,8 @@ export function Wrapped({ onNext, onClose }: Props) {
    the box shakes in three growing waves while the orchestra builds, the lid flies off on the loudest chord,
    and the photo comes out as the music turns soft. */
 const T = {
-  wobble: 0.6,
-  hush: 5.7, // a held breath
+  wobble: 0.65,
+  hush: 5.57, // a held breath
   lid: GIFT_PEAK,
   jump: GIFT_PEAK + 0.12, // stickers jump out one by one
   photo: GIFT_PEAK + 0.8, // the photo grows out of the box
@@ -119,9 +119,9 @@ const T = {
 
 /* Waves: start, length and strength of each. Between them the box holds still for a moment. */
 const WAVES = [
-  { at: 0.6, len: 0.9, turn: 1.8 },
-  { at: 2.3, len: 1.25, turn: 3.4 },
-  { at: 4.1, len: 1.6, turn: 6 },
+  { at: 0.65, len: 0.9, turn: 1.8 },
+  { at: 2.67, len: 1.05, turn: 3.4 },
+  { at: 4.3, len: 1.27, turn: 6 },
 ];
 const SHAKE = (() => {
   const times: number[] = [];
