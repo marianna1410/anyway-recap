@@ -15,7 +15,6 @@ OUT = ROOT / "design" / "compare"
 OUT.mkdir(parents=True, exist_ok=True)
 
 SCREENS = {
-    "welcome": ("welcome", "welcome"),
     "intro": ("intro", "intro"),
     "active": ("active", "active"),
     "quiet": ("quiet", "quiet"),
@@ -24,6 +23,12 @@ SCREENS = {
     "opened": ("opened&advice=0", "opened"),
     "opened6": ("opened&advice=2", "opened6"),
     "outro": ("outro", "outro"),
+    "today": ("today", "today"),
+    "sheet": ("sheet", "sheet"),
+    "card": ("card", "card"),
+    "wrapped": ("wrapped", "wrapped"),
+    "gift": ("gift", "gift"),
+    "road": ("road", "road"),
 }
 
 names = sys.argv[1:] or list(SCREENS)
@@ -31,13 +36,13 @@ font = ImageFont.load_default(size=16)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/google-chrome")
-    page = browser.new_page(viewport={"width": 520, "height": 960}, device_scale_factor=1)
+    page = browser.new_page(viewport={"width": 760, "height": 960}, device_scale_factor=1)
     for name in names:
         query, ref_name = SCREENS[name]
         page.goto(f"http://localhost:4173/?screen={query}&frame=figma")
         page.wait_for_load_state("networkidle")
         page.evaluate("document.fonts.ready")
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(1500)
         shot = page.locator("[data-screen]").screenshot()
         ours = Image.open(__import__("io").BytesIO(shot)).convert("RGB")
         ref = Image.open(REF / f"{ref_name}.png").convert("RGB")

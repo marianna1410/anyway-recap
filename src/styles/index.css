@@ -51,6 +51,42 @@
     top center;
 }
 
+/* The hub on a wide screen: the same painted header, stretched and lifted like in the 1440 mockup */
+@media (min-width: 600px) {
+  .paper-hub {
+    background-position:
+      0 0,
+      0 -22vw;
+  }
+}
+
+/* Gift screens have their own painted headers. They start at the top of the phone screen,
+   above the app area, so they are drawn in the Device backdrop slot. */
+.paper-today,
+.paper-gift {
+  background-color: var(--color-canvas);
+  background-image: url('../assets/bitmaps/header-today.webp'), url('../assets/bitmaps/grain.png');
+  background-size:
+    100% auto,
+    256px 256px;
+  background-repeat: no-repeat, repeat;
+}
+.paper-gift {
+  background-image: url('../assets/bitmaps/header-gift.webp'), url('../assets/bitmaps/grain.png');
+}
+
+/* The full-width gift road. On short phones it shrinks and its sides fade out. */
+.gift-scene {
+  width: 100%;
+}
+@media (max-width: 599px) and (max-height: 720px) {
+  .gift-scene {
+    width: min(100%, max(230px, calc((100dvh - 400px) * 1.31)));
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+}
+
 /* Page behind the phone frame: paper colour and grain only */
 .paper-plain {
   background-color: var(--color-canvas);
