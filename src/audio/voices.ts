@@ -95,22 +95,22 @@ export const roll: Voice = (c, out, t, noise) => {
   const len = 1.9;
   for (let at = 0; at < len; at += 0.052 - 0.014 * (at / len)) {
     const k = at / len;
-    noiseBurst(c, out, noise, t + at, { freq: 900 + 900 * k, q: 0.7, type: 'bandpass', peak: 0.03 + 0.17 * k * k, attack: 0.002, release: 0.05 });
+    noiseBurst(c, out, noise, t + at, { freq: 900 + 900 * k, q: 0.7, type: 'bandpass', peak: 0.09 + 0.5 * k * k, attack: 0.002, release: 0.05 });
   }
-  noiseBurst(c, out, noise, t + len, { freq: 260, q: 0.8, type: 'lowpass', peak: 0.4, attack: 0.004, release: 0.16 });
+  noiseBurst(c, out, noise, t + len, { freq: 260, q: 0.8, type: 'lowpass', peak: 0.7, attack: 0.004, release: 0.16 });
 };
 
 /** The lid flies off: a cymbal-like splash and a short original "ta-daa". */
 export const tada: Voice = (c, out, t, noise) => {
-  noiseBurst(c, out, noise, t, { freq: 3200, q: 0.4, type: 'highpass', peak: 0.16, attack: 0.004, release: 1.3 });
+  noiseBurst(c, out, noise, t, { freq: 3200, q: 0.4, type: 'highpass', peak: 0.24, attack: 0.004, release: 1.3 });
   noiseBurst(c, out, noise, t, { freq: 130, q: 0.8, type: 'lowpass', peak: 0.5, attack: 0.004, release: 0.2 });
   const horn = c.createBiquadFilter();
   horn.type = 'lowpass';
   horn.frequency.setValueAtTime(900, t);
   horn.frequency.linearRampToValueAtTime(2600, t + 0.3);
   horn.connect(out);
-  [392, 493.88, 587.33].forEach((f) => tone(c, horn, f, 'sawtooth', t, 0.05, 0.012, 0.16));
-  [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(c, horn, f, 'sawtooth', t + 0.2, 0.05, 0.015, 1.1));
+  [392, 493.88, 587.33].forEach((f) => tone(c, horn, f, 'sawtooth', t, 0.09, 0.012, 0.16));
+  [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(c, horn, f, 'sawtooth', t + 0.2, 0.09, 0.015, 1.1));
 };
 
 /**
