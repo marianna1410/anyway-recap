@@ -17,7 +17,7 @@ import wrappedHead from '../../assets/figma/gift-wrapped-head.svg';
 import spark1 from '../../assets/figma/gift-wrapped-spark-1.svg';
 import spark2 from '../../assets/figma/gift-wrapped-spark-2.svg';
 import spark3 from '../../assets/figma/gift-wrapped-spark-3.svg';
-import { GIFT_PEAK, sound } from '../../audio/sound';
+import { GIFT_NOTES, GIFT_PEAK, sound } from '../../audio/sound';
 import { Button, IconButton } from '../../components/Button';
 import { CloseIcon, SoundOffIcon, SoundOnIcon } from '../../components/Icons';
 import { EASE_IN_OUT, EASE_OUT, useFadeUp, useSoundSetting, useTimeline } from '../../motion/kit';
@@ -104,24 +104,25 @@ export function Wrapped({ onNext, onClose }: Props) {
 }
 
 /* The unwrapping, in seconds from the tap on «Open reward» (Figma storyboard «A → B»), set to the music:
-   the box shakes in three growing waves while the orchestra builds, the lid flies off on the loudest chord,
-   and the photo comes out as the music turns soft. */
+   the box shakes in three growing waves while the orchestra builds, the lid flies off on the first of six climbing
+   notes, stickers and confetti jump out on every note, and the photo comes out as the music turns soft. */
 const T = {
   wobble: 0.65,
-  hush: 5.57, // a held breath
+  hush: 4.35, // a held breath
   lid: GIFT_PEAK,
-  jump: GIFT_PEAK + 0.12, // stickers jump out one by one
-  photo: GIFT_PEAK + 0.8, // the photo grows out of the box
-  fall: GIFT_PEAK + 0.35, // more stickers drop to the bottom, bounce and roll
-  button: GIFT_PEAK + 1.1,
-  text: GIFT_PEAK + 1.6,
+  photo: GIFT_PEAK + 1.35, // the photo grows out of the box
+  button: GIFT_PEAK + 1.75,
+  text: GIFT_PEAK + 2.1,
 };
+
+/** The moment piece `i` leaves the box: they go in turn, one group per note. The lid needs a blink to clear the way. */
+const onNote = (i: number) => T.lid + Math.max(0.08, GIFT_NOTES[i % GIFT_NOTES.length]);
 
 /* Waves: start, length and strength of each. Between them the box holds still for a moment. */
 const WAVES = [
-  { at: 0.65, len: 0.9, turn: 1.8 },
-  { at: 2.67, len: 1.05, turn: 3.4 },
-  { at: 4.3, len: 1.27, turn: 6 },
+  { at: 0.65, len: 0.75, turn: 1.8 },
+  { at: 1.69, len: 0.9, turn: 3.4 },
+  { at: 2.95, len: 1.4, turn: 6 },
 ];
 const SHAKE = (() => {
   const times: number[] = [];
@@ -156,13 +157,13 @@ export function Opened({ onNext, onClose }: Props) {
     [
       [0, () => sound.music.play('gift')],
       [T.lid + 0.02, () => sound.pageTurn()],
-      ...[0, 2, 4, 6, 8, 10].map((i): [number, () => void] => [T.jump + i * 0.06, () => sound.pop()]),
+      ...GIFT_NOTES.map((_, i): [number, () => void] => [onNote(i), () => sound.pop()]),
       [T.button, () => setReady(true)],
     ],
     !reduce,
   );
   // reduced motion shows the opened gift at once: join the music at its soft part
-  useTimeline([[0, () => sound.music.play('gift', GIFT_PEAK + 0.6)]], reduce);
+  useTimeline([[0, () => sound.music.play('gift', GIFT_PEAK + 1.4)]], reduce);
 
   return (
     <Stage
@@ -175,12 +176,12 @@ export function Opened({ onNext, onClose }: Props) {
           {place && (
             <>
               {CONFETTI.map((c, i) => (
-                <Tumbling key={`c${i}`} x={c.x} y={c.y} turn={c.turn} body={BODY[c.kind]} place={place} delay={T.lid + 0.03 + (i % 6) * 0.03} push={(i * 37) % 170} still={reduce}>
+                <Tumbling key={`c${i}`} x={c.x} y={c.y} turn={c.turn} body={BODY[c.kind]} place={place} delay={onNote(i)} push={(i * 37) % 170} still={reduce}>
                   <Paper {...c} />
                 </Tumbling>
               ))}
               {FALLEN.map((f, i) => (
-                <Tumbling key={`s${i}`} x={f.x} y={f.y} turn={f.turn} body={BODY.sticker} radius={f.size / 2} place={place} delay={T.fall + i * 0.07} push={(i * 53) % 130} still={reduce}>
+                <Tumbling key={`s${i}`} x={f.x} y={f.y} turn={f.turn} body={BODY.sticker} radius={f.size / 2} place={place} delay={onNote(i + 1) + 0.04} push={(i * 53) % 130} still={reduce}>
                   <img src={STICKER_ART[f.art]} alt="" draggable={false} className="max-w-none" style={{ width: f.size * 1.3, height: f.size * 1.3 }} />
                 </Tumbling>
               ))}
@@ -211,7 +212,7 @@ export function Opened({ onNext, onClose }: Props) {
             FLYING.map((s, i) => {
               const [dx, dy] = PACKED[i];
               return (
-                <Sticker key={i} {...s} from={{ x: place.w / 2 + dx - px(s.x, place.w), y: CENTRE + dy - s.y }} lift={70} delay={T.jump + i * 0.06} time={0.95} still={reduce} />
+                <Sticker key={i} {...s} from={{ x: place.w / 2 + dx - px(s.x, place.w), y: CENTRE + dy - s.y }} lift={70} delay={onNote(i) + (i < 6 ? 0 : 0.03)} time={0.95} still={reduce} />
               );
             })}
         </div>
