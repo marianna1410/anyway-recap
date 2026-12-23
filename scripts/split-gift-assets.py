@@ -38,22 +38,39 @@ for i, n in enumerate(NAMES):
     s.extend(buckets[n])
     ET.ElementTree(s).write(OUT / f"sticker-{n}.svg", encoding="unicode")
 
-for n in ["asset-map", "asset-gift", "week-strip", "tab-bar", "check-done", "check-todo", "confetti-corner", "gift-wrapped"]:
+for n in ["asset-map", "asset-gift", "week-strip", "tab-bar", "check-done", "check-todo", "confetti-corner"]:
     shutil.copy(RAW / f"{n}.svg", OUT / f"{n}.svg")
 
-# the evening scene: Figma drops the mask's blur in SVG, so the soft edge comes from .scene-mask in CSS
-ev = ET.parse(RAW / "gift-evening.svg").getroot()
-ev.remove(ev.find(NS + "mask"))
-ev.find(NS + "g").attrib.pop("mask")
-ET.ElementTree(ev).write(OUT / "gift-evening.svg", encoding="unicode")
+def layers(name, parts):
+    """Cut an illustration into full-size layers by element index, so parts can move on their own."""
+    r = ET.parse(RAW / f"{name}.svg").getroot()
+    g = next(e for e in r if e.tag == NS + "g")
+    while len(list(g)) == 1:
+        g = list(g)[0]
+    items = list(g)
+    for part, (first, last) in parts.items():
+        picked = items[first : last + 1]
+        s = ET.Element(NS + "svg", {"width": r.get("width"), "height": r.get("height"), "viewBox": r.get("viewBox"), "fill": "none"})
+        s.extend(copy.deepcopy(picked))
+        s.append(copy.deepcopy(r.find(NS + "defs")))
+        ET.ElementTree(s).write(OUT / f"{name}-{part}.svg", encoding="unicode")
 
-# the sheet illustration: painted sky apart from the drawing
+
+layers("gift-sheet", {"back": (2, 18), "spark-1": (19, 19), "spark-2": (20, 20), "spark-3": (21, 21), "gift": (22, 28), "arm": (29, 29), "front": (30, 41)})
+layers("gift-wrapped", {"back": (0, 18), "gift": (19, 29), "spark-1": (30, 30), "spark-2": (31, 31), "spark-3": (32, 32), "head": (33, 43)})
+# Figma drops the blur of the evening mask in SVG: the soft edge comes from .scene-mask in CSS
+layers("gift-evening", {"sky": (0, 0), "stars-1": (1, 4), "stars-2": (5, 8), "land": (9, 16), "body": (17, 27), "head": (28, 30), "face": (31, 33)})
+
+# box and lid seen from above, cropped to 224 px around their centre
+for n in ["gift-box", "gift-lid"]:
+    r = ET.parse(RAW / f"{n}.svg").getroot()
+    r.set("viewBox", "84 118 224 224")
+    r.set("width", "224")
+    r.set("height", "224")
+    ET.ElementTree(r).write(OUT / f"{n}.svg", encoding="unicode")
+
+# the sheet's painted sky, as a bitmap
 sheet = ET.parse(RAW / "gift-sheet.svg").getroot()
-drawing = copy.deepcopy(sheet)
-g = drawing.find(NS + "g")
-g.remove(list(g)[1])
-g.remove(list(g)[0])
-ET.ElementTree(drawing).write(OUT / "gift-sheet.svg", encoding="unicode")
 g = sheet.find(NS + "g")
 for e in list(g)[2:]:
     g.remove(e)

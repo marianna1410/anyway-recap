@@ -5,17 +5,25 @@ import giftAsset from '../../assets/figma/asset-gift.svg';
 import checkDone from '../../assets/figma/check-done.svg';
 import checkTodo from '../../assets/figma/check-todo.svg';
 import confettiCorner from '../../assets/figma/confetti-corner.svg';
-import sheetScene from '../../assets/figma/gift-sheet.svg';
+import sheetArm from '../../assets/figma/gift-sheet-arm.svg';
+import sheetBack from '../../assets/figma/gift-sheet-back.svg';
+import sheetFront from '../../assets/figma/gift-sheet-front.svg';
+import sheetGift from '../../assets/figma/gift-sheet-gift.svg';
+import spark1 from '../../assets/figma/gift-sheet-spark-1.svg';
+import spark2 from '../../assets/figma/gift-sheet-spark-2.svg';
+import spark3 from '../../assets/figma/gift-sheet-spark-3.svg';
 import tabBar from '../../assets/figma/tab-bar.svg';
 import weekStrip from '../../assets/figma/week-strip.svg';
+import { sound } from '../../audio/sound';
 import { Button } from '../../components/Button';
 import { ScreenPortal } from '../../components/Device';
 import { ArrowIcon, CloseIcon, MoreIcon, PlusIcon } from '../../components/Icons';
-import { EASE_OUT } from '../../motion/kit';
+import { EASE_IN_OUT, EASE_OUT, useTimeline } from '../../motion/kit';
 import type { GiftScreen } from '../../prototypes/Gift';
+import { Part, Twinkle } from './Part';
 
 export type TodayState = 'today' | 'sheet' | 'card';
-const SHEET_DELAY = 700; // ms between the check and the sheet
+const SHEET_DELAY = 950; // ms between the check and the sheet
 
 /* Figma «Today — check-in 30 (coach mark)», «… (sheet after the 30th check-in)» and «… (card, same day)».
    Only the marked habit, the sheet and the reward card react; the rest of Today is scenery. */
@@ -36,6 +44,7 @@ export function Today({ state, go }: { state: TodayState; go: (s: GiftScreen) =>
 
   const check = () => {
     setChecked(true);
+    sound.pop();
     timer.current = window.setTimeout(() => go('sheet'), SHEET_DELAY);
   };
 
@@ -57,7 +66,7 @@ export function Today({ state, go }: { state: TodayState; go: (s: GiftScreen) =>
         <img src={weekStrip} alt="Wednesday 28, today" draggable={false} className="h-[72px] w-full shrink-0" />
         {state === 'card' && <RewardCard onOpen={() => go('wrapped')} />}
         <ul className="flex flex-col gap-3">
-          <Habit ref={card} name="Read 10 pages" why="so I can pass the final exam" done={checked} />
+          <Habit ref={card} name="Read 10 pages" why="so I can pass the final exam" done={checked} spark={state === 'today'} />
           <Habit name="Run for 5 min" why="to play with my kids without getting winded" done={false} />
         </ul>
       </main>
@@ -73,17 +82,21 @@ export function Today({ state, go }: { state: TodayState; go: (s: GiftScreen) =>
   );
 }
 
-function Habit({ name, why, done, ref }: { name: string; why: string; done: boolean; ref?: Ref<HTMLLIElement> }) {
+function Habit({ name, why, done, spark, ref }: { name: string; why: string; done: boolean; spark?: boolean; ref?: Ref<HTMLLIElement> }) {
   return (
     <li ref={ref} className="flex items-center gap-4 rounded-lg bg-surface py-4 pr-1 pl-4">
       <span className="relative size-8 shrink-0" role="img" aria-label={done ? 'Done today' : 'Not done yet'}>
         <img src={checkTodo} alt="" draggable={false} className="absolute inset-0" />
-        <img
+        <motion.img
           src={checkDone}
           alt=""
           draggable={false}
-          className={`absolute inset-0 transition-opacity duration-200 ${done ? 'opacity-100' : 'opacity-0'}`}
+          className="absolute inset-0"
+          initial={false}
+          animate={done ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.3 }}
+          transition={{ type: 'spring', stiffness: 520, damping: 17, opacity: { duration: 0.12 } }}
         />
+        {done && spark && <CheckSpark />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h2 className="text-subheading text-ink">{name}</h2>
@@ -93,6 +106,26 @@ function Habit({ name, why, done, ref }: { name: string; why: string; done: bool
         <MoreIcon />
       </span>
     </li>
+  );
+}
+
+/* Short rays that fly out of the ring at the moment of the check */
+function CheckSpark() {
+  if (useReducedMotion()) return null;
+  return (
+    <span className="absolute top-1/2 left-1/2" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, i) => (
+        <span key={i} className="absolute" style={{ rotate: `${i * 45}deg` }}>
+          <motion.span
+            className="absolute -left-px block h-2 w-0.5 rounded-full"
+            style={{ background: i % 2 ? 'var(--clay-400)' : 'var(--color-accent)' }}
+            initial={{ y: -18, opacity: 0, scaleY: 0.4 }}
+            animate={{ y: -32, opacity: [0, 1, 0], scaleY: 1 }}
+            transition={{ duration: 0.55, delay: 0.06, ease: EASE_OUT, opacity: { duration: 0.55, times: [0, 0.3, 1] } }}
+          />
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -125,6 +158,9 @@ function RewardCard({ onOpen }: { onOpen: () => void }) {
 
 /* Demo layer, not part of the app: everything is dimmed except the habit to check off. */
 function CoachMark({ height, onCheck }: { height: number; onCheck: () => void }) {
+  const reduce = useReducedMotion();
+  const pulse = (delay: number) =>
+    reduce ? {} : { animate: { scale: [0.86, 1.1, 0.86] }, transition: { duration: 1.8, delay, ease: EASE_IN_OUT, repeat: Infinity } };
   // the first habit card sits 186 px below the top of the app area
   const top = 'calc(var(--screen-top) + 186px)';
   return (
@@ -143,8 +179,8 @@ function CoachMark({ height, onCheck }: { height: number; onCheck: () => void })
         className="absolute inset-x-5 rounded-lg outline-2 outline-offset-0 outline-surface shadow-[0_0_0_2000px_var(--color-scrim)]"
         style={{ top, height }}
       >
-        <span className="absolute top-1/2 left-8 size-16 -translate-1/2 rounded-full bg-accent/8" />
-        <span className="absolute top-1/2 left-8 size-11 -translate-1/2 rounded-full bg-accent/16" />
+        <motion.span {...pulse(0.12)} className="absolute top-1/2 left-8 size-16 -translate-1/2 rounded-full bg-accent/8" />
+        <motion.span {...pulse(0)} className="absolute top-1/2 left-8 size-11 -translate-1/2 rounded-full bg-accent/16" />
       </button>
       <div className="pointer-events-none absolute left-5 w-[264px]" style={{ top: `calc(${top} + ${height + 4}px)` }}>
         <svg className="ml-6 block" width="16" height="8" aria-hidden="true">
@@ -161,6 +197,7 @@ function CoachMark({ height, onCheck }: { height: number; onCheck: () => void })
 
 function RewardSheet({ onOpen, onClose }: { onOpen: () => void; onClose: () => void }) {
   const reduce = useReducedMotion();
+  useTimeline([[0.2, () => sound.chime()]]);
   return (
     <div className="pointer-events-auto absolute inset-0" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <motion.div
@@ -187,7 +224,24 @@ function RewardSheet({ onOpen, onClose }: { onOpen: () => void; onClose: () => v
             className="relative aspect-[353/220] w-full overflow-hidden rounded-lg"
           >
             <img src={skyBitmap} alt="" draggable={false} className="absolute inset-0 size-full" />
-            <img src={sheetScene} alt="" draggable={false} className="absolute inset-0 size-full" />
+            <Part src={sheetBack} />
+            <Twinkle src={spark1} at={[178.4, 147, 353, 220]} />
+            <Twinkle src={spark2} at={[126.4, 155.3, 353, 220]} delay={0.5} />
+            <Twinkle src={spark3} at={[185.5, 172.8, 353, 220]} delay={1} />
+            <Part
+              src={sheetGift}
+              origin={[153.5, 196, 353, 220]}
+              move={{ scaleY: [1, 0.92, 1.06, 1], y: ['0%', '0%', '-2%', '0%'] }}
+              transition={{ duration: 0.6, delay: 1.9, repeat: Infinity, repeatDelay: 2.6, ease: EASE_IN_OUT }}
+            />
+            {/* waves twice, then again now and then */}
+            <Part
+              src={sheetArm}
+              origin={[113.8, 111.6, 353, 220]}
+              move={{ rotate: [0, 13, -5, 13, -5, 0] }}
+              transition={{ duration: 1.4, delay: 0.5, repeat: Infinity, repeatDelay: 3.4, ease: EASE_IN_OUT }}
+            />
+            <Part src={sheetFront} />
           </div>
           <div className="flex flex-col gap-2 text-center">
             <h2 id="sheet-title" className="text-title-sm text-ink">

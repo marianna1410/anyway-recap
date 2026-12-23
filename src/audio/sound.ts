@@ -140,6 +140,8 @@ export const sound = {
   tick: () => play(voices.tick),
   pop: () => play(voices.pop),
   pageTurn: () => play(voices.pageTurn),
+  roll: () => play(voices.roll),
+  tada: () => play(voices.tada),
   chord: () => play(voices.chord),
   music: { play: playMusic, stop: stopMusic },
 };

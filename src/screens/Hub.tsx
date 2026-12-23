@@ -32,7 +32,7 @@ export function Hub({ onOpen }: { onOpen: (id: 'recap' | 'gift') => void }) {
           </p>
         </motion.header>
 
-        <main className="flex flex-1 flex-col items-center justify-center gap-6 py-4 min-[600px]:gap-10">
+        <main className="flex flex-1 flex-col items-center justify-center gap-6 pt-4 pb-10 min-[600px]:gap-10">
           <div className="flex flex-col items-center gap-6 text-center">
             <motion.div {...fadeUp(0.1, 10)}>
               <MascotAvatar size={96} behaviour="wave" delay={0.55} />
@@ -68,17 +68,15 @@ export function Hub({ onOpen }: { onOpen: (id: 'recap' | 'gift') => void }) {
           </ul>
         </main>
 
-        <motion.footer {...fadeUp(0.76, 0)} className="flex shrink-0 flex-col items-center gap-1 text-caption text-muted">
-          <p className="flex gap-4">
+        <motion.footer {...fadeUp(0.76, 0)} className="flex shrink-0 justify-center gap-4 text-caption text-muted">
             <a href="https://marianna-delihioz-portfolio.vercel.app" target="_blank" rel="noopener" className={`${link} text-caption-semibold text-ink`}>
-              My portfolio
+              Portfolio
             </a>
             {/* CC BY 4.0 attribution for the music, given by link (license §3(a)(2)) */}
             <a href="https://github.com/marianna1410/anyway-recap#credits" target="_blank" rel="noopener noreferrer" className={link}>
               Music credits
             </a>
-          </p>
-          <p>© 2026 · All rights reserved</p>
+          <p>© 2026</p>
         </motion.footer>
       </div>
     </div>

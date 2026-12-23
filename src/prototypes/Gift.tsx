@@ -54,7 +54,7 @@ export function GiftPrototype({ start, onExit }: { start: GiftScreen; onExit: ()
       <p className="sr-only" aria-live="polite">
         {NAMES[screen]}
       </p>
-      <AnimatePresence initial={false}>
+      <AnimatePresence>
         <motion.div
           key={onToday ? 'today' : screen}
           className="absolute inset-0"

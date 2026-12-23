@@ -65,3 +65,22 @@ export const CONFETTI: ConfettiPiece[] = [
   { kind: 'curl', x: 204.3, y: -19.6, turn: -30, color: 'var(--sand-300)' },
   { kind: 'dot', x: 336, y: 16, turn: 0, color: 'var(--blue-400)' },
 ];
+
+/* Where each FLYING sticker lies inside the closed box, from its centre: they cover the gift */
+export const PACKED: Array<[number, number]> = [[-46, -40], [26, -54], [66, 60], [-68, 30], [-18, 22], [-52, 66], [4, 62], [48, 18], [0, -12], [70, -24], [-72, -4], [38, 52]];
+
+/* Confetti squeezing out from under the lid, from the box centre */
+export const PEEKING = [
+  { x: -122, y: -86, turn: -70, round: false, color: 'var(--clay-400)' },
+  { x: -122, y: -14, turn: 0, round: true, color: 'var(--sand-300)' },
+  { x: -122, y: 72, turn: -110, round: false, color: 'var(--blue-400)' },
+  { x: -59, y: -122, turn: -15, round: false, color: 'var(--green-600)' },
+  { x: 38, y: -122, turn: 0, round: true, color: 'var(--red-700)' },
+  { x: 90, y: -122, turn: 30, round: false, color: 'var(--blue-300)' },
+  { x: 122, y: -66, turn: -80, round: false, color: 'var(--clay-400)' },
+  { x: 122, y: 35, turn: 0, round: true, color: 'var(--sand-300)' },
+  { x: 122, y: 105, turn: -60, round: false, color: 'var(--blue-400)' },
+  { x: -86, y: 122, turn: 0, round: true, color: 'var(--green-600)' },
+  { x: -3, y: 122, turn: -10, round: false, color: 'var(--red-700)' },
+  { x: 72, y: 122, turn: 50, round: false, color: 'var(--blue-300)' },
+];

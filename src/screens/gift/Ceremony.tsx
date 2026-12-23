@@ -1,14 +1,30 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import photo from '../../assets/bitmaps/gift-photo.webp';
-import evening from '../../assets/figma/gift-evening.svg';
-import wrapped from '../../assets/figma/gift-wrapped.svg';
+import box from '../../assets/figma/gift-box.svg';
+import eveningBody from '../../assets/figma/gift-evening-body.svg';
+import eveningFace from '../../assets/figma/gift-evening-face.svg';
+import eveningHead from '../../assets/figma/gift-evening-head.svg';
+import eveningLand from '../../assets/figma/gift-evening-land.svg';
+import eveningSky from '../../assets/figma/gift-evening-sky.svg';
+import eveningStars1 from '../../assets/figma/gift-evening-stars-1.svg';
+import eveningStars2 from '../../assets/figma/gift-evening-stars-2.svg';
+import lid from '../../assets/figma/gift-lid.svg';
+import wrappedBack from '../../assets/figma/gift-wrapped-back.svg';
+import wrappedGift from '../../assets/figma/gift-wrapped-gift.svg';
+import wrappedHead from '../../assets/figma/gift-wrapped-head.svg';
+import spark1 from '../../assets/figma/gift-wrapped-spark-1.svg';
+import spark2 from '../../assets/figma/gift-wrapped-spark-2.svg';
+import spark3 from '../../assets/figma/gift-wrapped-spark-3.svg';
+import { sound } from '../../audio/sound';
 import { Button, IconButton } from '../../components/Button';
 import { CloseIcon, SoundOffIcon, SoundOnIcon } from '../../components/Icons';
-import { useSoundSetting } from '../../motion/kit';
-import { CONFETTI, FALLEN, FLYING, STICKER_ART, type ConfettiPiece, type StickerPlace } from './stickers';
+import { EASE_IN_OUT, EASE_OUT, useFadeUp, useSoundSetting, useTimeline } from '../../motion/kit';
+import { Part, Twinkle } from './Part';
+import { CONFETTI, FALLEN, FLYING, PACKED, PEEKING, STICKER_ART, type ConfettiPiece, type StickerPlace } from './stickers';
 
 /* Shared frame of the three ceremony screens: sound and close, content in the middle, one button. */
-function Stage({ action, onNext, onClose, behind, children }: { action: string; onNext: () => void; onClose: () => void; behind?: ReactNode; children: ReactNode }) {
+function Stage({ action, onNext, onClose, behind, ready = true, children }: { action: string; onNext: () => void; onClose: () => void; behind?: ReactNode; ready?: boolean; children: ReactNode }) {
   const [soundOn, toggleSound] = useSoundSetting();
   return (
     <div className="scroll-quiet absolute inset-0 overflow-x-hidden overflow-y-auto">
@@ -23,7 +39,11 @@ function Stage({ action, onNext, onClose, behind, children }: { action: string; 
           </IconButton>
         </div>
         <main className="relative flex flex-1 flex-col items-center justify-center gap-6">{children}</main>
-        <div className="relative shrink-0 px-5">
+        {/* while the gift is unwrapping the button waits out of sight */}
+        <div
+          inert={!ready}
+          className={`relative shrink-0 px-5 transition-[opacity,transform] duration-400 ease-out-soft ${ready ? '' : 'translate-y-2 opacity-0'}`}
+        >
           <Button className="w-full" onClick={onNext}>
             {action}
           </Button>
@@ -35,91 +55,261 @@ function Stage({ action, onNext, onClose, behind, children }: { action: string; 
 
 type Props = { onNext: () => void; onClose: () => void };
 
-/* Figma «Ceremony A — wrapped gift» */
+/* Figma «Ceremony A — wrapped gift». The gift hops in the mascot's hands: something inside wants out. */
 export function Wrapped({ onNext, onClose }: Props) {
+  const fadeUp = useFadeUp();
   return (
     <Stage action="Open reward" onNext={onNext} onClose={onClose}>
-      <img
-        src={wrapped}
-        alt="The mascot stands by the road, beaming, and holds out a wrapped gift."
-        draggable={false}
-        className="gift-scene aspect-[393/300] shrink-0"
-      />
+      <div
+        role="img"
+        aria-label="The mascot stands by the road, beaming, and holds out a wrapped gift."
+        className="gift-scene relative aspect-[393/300] shrink-0"
+      >
+        <Part src={wrappedBack} />
+        <Part
+          src={wrappedGift}
+          origin={[162, 180, 393, 300]}
+          move={{ y: ['0%', '-2.4%', '0%', '-1.4%', '0%'], rotate: [0, -2.5, 2, -1.5, 0] }}
+          transition={{ duration: 0.75, delay: 0.9, repeat: Infinity, repeatDelay: 1.9, ease: EASE_IN_OUT }}
+        />
+        <Twinkle src={spark1} at={[205.5, 120, 393, 300]} />
+        <Twinkle src={spark2} at={[95.5, 120, 393, 300]} delay={0.6} />
+        <Twinkle src={spark3} at={[112, 187, 393, 300]} delay={1.1} />
+        <Part
+          src={wrappedHead}
+          origin={[161, 122, 393, 300]}
+          move={{ rotate: [0, -2.5, 2, 0] }}
+          transition={{ duration: 1.6, delay: 0.8, repeat: Infinity, repeatDelay: 1.05, ease: EASE_IN_OUT }}
+        />
+      </div>
       <div className="flex flex-col items-center gap-2 px-5 text-center">
-        <p className="rounded-sm bg-chip-habit px-2 py-1 text-caption-semibold text-ink">Read 10 pages</p>
-        <h1 className="text-display text-balance text-ink">You did it 30 times, just as you promised</h1>
-        <p className="text-body text-balance text-muted">I’m glad you made it this far. Let’s celebrate this moment.</p>
+        <motion.p {...fadeUp(0.15)} className="rounded-sm bg-chip-habit px-2 py-1 text-caption-semibold text-ink">
+          Read 10 pages
+        </motion.p>
+        <motion.h1 {...fadeUp(0.25)} className="text-display text-balance text-ink">
+          You did it 30 times, just as you promised
+        </motion.h1>
+        <motion.p {...fadeUp(0.35)} className="text-body text-balance text-muted">
+          I’m glad you made it this far. Let’s celebrate this moment.
+        </motion.p>
       </div>
     </Stage>
   );
 }
 
-/* Figma «Ceremony B — opened (photo)». Some stickers fly around the photo, some have landed behind the button. */
+/* The unwrapping, in seconds from the tap on «Open reward» (Figma storyboard «A → B») */
+const T = {
+  wobble: 0.35, // the box shakes harder and harder, confetti squeezes out
+  hush: 2.3, // a held breath
+  lid: 2.6, // the lid flies off, confetti bursts
+  jump: 2.72, // stickers jump out one by one
+  photo: 3.4, // the photo grows out of the box
+  fall: 3.5, // more stickers drop to the bottom
+  text: 4.4,
+};
+const WOBBLE = [0, -0.8, 0.8, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5, -3.4, 3.4, -4.4, 4.4, -5.4, 5.4, -5.8, 5.8, 0];
+
+/* Figma «Ceremony B — opened (photo)». Stickers land where the mockup has them: some around the photo,
+   some behind the button. */
 export function Opened({ onNext, onClose }: Props) {
+  const reduce = !!useReducedMotion();
+  const stage = useRef<HTMLDivElement>(null);
+  const floor = useRef<HTMLDivElement>(null);
+  const place = usePlace(stage, floor);
+  const [ready, setReady] = useState(reduce);
+  useTimeline(
+    [
+      [T.wobble, () => sound.roll()],
+      [T.lid, () => sound.tada()],
+      [T.lid + 0.02, () => sound.pageTurn()],
+      ...[0, 2, 4, 6, 8, 10].map((i): [number, () => void] => [T.jump + i * 0.06, () => sound.pop()]),
+      [T.text, () => setReady(true)],
+    ],
+    !reduce,
+  );
+
   return (
     <Stage
       action="I’ll take it!"
       onNext={onNext}
       onClose={onClose}
+      ready={ready}
       behind={
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0" aria-hidden="true">
-          {FALLEN.map((s, i) => (
-            <Sticker key={i} {...s} />
-          ))}
+        <div ref={floor} className="pointer-events-none absolute inset-x-0 bottom-0 h-0" aria-hidden="true">
+          {place &&
+            FALLEN.map((s, i) => (
+              <Sticker key={i} {...s} from={{ x: place.w / 2 - px(s.x, place.w), y: place.up - s.y }} lift={170} delay={T.fall + i * 0.07} time={1.15} still={reduce} />
+            ))}
         </div>
       }
     >
       {/* 56 px above and below: confetti and stickers never reach the top buttons or the text */}
-      <div className="relative mt-14 h-[300px] w-full shrink-0">
+      <div ref={stage} className="relative mt-14 h-[300px] w-full shrink-0">
+        {!reduce && <GiftBox />}
         <div className="absolute inset-0" aria-hidden="true">
-          {CONFETTI.map((c, i) => (
-            <Confetti key={i} {...c} />
-          ))}
+          {place && CONFETTI.map((c, i) => <Confetti key={i} {...c} from={{ x: place.w / 2 - px(c.x, place.w), y: CENTRE - c.y }} still={reduce} />)}
         </div>
-        <div className="absolute top-[158px] left-1/2 -translate-1/2 rotate-4 rounded-md bg-surface p-2 shadow-overlay">
+        <motion.div
+          className="absolute left-1/2 -translate-1/2 rounded-md bg-surface p-2 shadow-overlay"
+          style={{ top: CENTRE }}
+          initial={reduce ? false : { scale: 0.2, rotate: -10, opacity: 0 }}
+          animate={{ scale: 1, rotate: 4, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 130, damping: 13, delay: T.photo, opacity: { duration: 0.15, delay: T.photo } }}
+        >
           <img
             src={photo}
             alt="A woman in a blue sweater eats popcorn in a cinema with red velvet seats."
             draggable={false}
             className="h-[192px] w-[256px] max-w-none rounded-sm object-cover"
           />
-        </div>
+        </motion.div>
         <div className="absolute inset-0" aria-hidden="true">
-          {FLYING.map((s, i) => (
-            <Sticker key={i} {...s} />
-          ))}
+          {place &&
+            FLYING.map((s, i) => {
+              const [dx, dy] = PACKED[i];
+              return (
+                <Sticker key={i} {...s} from={{ x: place.w / 2 + dx - px(s.x, place.w), y: CENTRE + dy - s.y }} packed lift={70} delay={T.jump + i * 0.06} time={0.95} still={reduce} />
+              );
+            })}
         </div>
+        {!reduce && <GiftLid />}
       </div>
-      <div className="mb-14 flex flex-col gap-2 px-5 text-center">
+      <motion.div
+        className="mb-14 flex flex-col gap-2 px-5 text-center"
+        initial={reduce ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, delay: T.text - 0.15, ease: EASE_OUT }}
+      >
         <h1 className="text-display text-balance text-ink">Movie night: The Hunger Games</h1>
         <p className="text-body text-muted">You kept your promise. Enjoy it!</p>
-      </div>
+      </motion.div>
     </Stage>
   );
 }
 
-/* Figma «Ceremony C — the road goes on» */
+const CENTRE = 158; // the photo and the box share this centre, counted from the top of the stage
+const px = (x: number, w: number) => (x / 393) * w;
+
+/** Stage width, and how far the box centre sits above the bottom of the screen. */
+function usePlace(stage: RefObject<HTMLDivElement | null>, floor: RefObject<HTMLDivElement | null>) {
+  const [place, setPlace] = useState<{ w: number; up: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!stage.current || !floor.current) return;
+    const a = stage.current.getBoundingClientRect();
+    const k = a.width / stage.current.offsetWidth; // the desktop phone frame may be scaled down
+    setPlace({ w: a.width / k, up: (a.top - floor.current.getBoundingClientRect().top) / k + CENTRE });
+  }, [stage, floor]);
+  return place;
+}
+
+const wobble = {
+  animate: { rotate: WOBBLE },
+  transition: { duration: T.hush - T.wobble, delay: T.wobble, ease: 'linear' as const },
+};
+const boxClass = 'absolute left-1/2 size-[224px] max-w-none -translate-1/2';
+
+/** The open box under the lid. It steps back when the photo comes out. */
+function GiftBox() {
+  return (
+    <motion.div
+      className={boxClass}
+      style={{ top: CENTRE }}
+      animate={{ opacity: [1, 0], scale: [1, 0.8] }}
+      transition={{ duration: 0.4, delay: T.photo + 0.1, ease: 'easeIn' }}
+      aria-hidden="true"
+    >
+      <motion.img {...wobble} src={box} alt="" draggable={false} className="size-full" />
+    </motion.div>
+  );
+}
+
+/** The lid with its bow, and confetti peeking out from under it while the box can hardly hold it in. */
+function GiftLid() {
+  return (
+    <div className={boxClass} style={{ top: CENTRE }} aria-hidden="true">
+      <motion.div {...wobble} className="absolute inset-0">
+        {PEEKING.map((p, i) => (
+          <motion.span
+            key={i}
+            className={`absolute top-1/2 left-1/2 -translate-1/2 ${p.round ? 'size-2 rounded-full' : 'h-3.5 w-1.5 rounded-[2px]'}`}
+            style={{ background: p.color }}
+            initial={{ x: p.x * 0.78, y: p.y * 0.78, rotate: p.turn }}
+            animate={{ x: [p.x * 0.78, p.x, p.x * 1.6], y: [p.y * 0.78, p.y, p.y * 1.6], opacity: [1, 1, 0] }}
+            transition={{ duration: 2.1, delay: 0.75, times: [0, 0.86, 1], ease: 'easeOut' }}
+          />
+        ))}
+      </motion.div>
+      <motion.div
+        className="absolute inset-0"
+        initial={{ x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 }}
+        animate={{ x: 210, y: -330, rotate: 58, scale: 1.12, opacity: [1, 1, 0] }}
+        transition={{ duration: 0.75, delay: T.lid, ease: [0.3, 0.1, 0.4, 1], opacity: { duration: 0.75, delay: T.lid, times: [0, 0.6, 1] } }}
+      >
+        <motion.div
+          className="size-full"
+          animate={{ scale: [1, 0.95, 1.05] }}
+          transition={{ duration: T.lid - T.hush + 0.1, delay: T.hush, ease: EASE_IN_OUT }}
+        >
+          <motion.img {...wobble} src={lid} alt="" draggable={false} className="size-full" />
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
+
+/* Figma «Ceremony C — the road goes on». The mascot turns to look back at us, the stars twinkle. */
 export function Road({ onNext, onClose }: Props) {
+  const fadeUp = useFadeUp();
+  const stars = (delay: number) => ({
+    move: { opacity: [1, 0.35, 1] },
+    transition: { duration: 2.6, delay, repeat: Infinity, ease: EASE_IN_OUT },
+  });
   return (
     <Stage action="Keep going" onNext={onNext} onClose={onClose}>
       <div className="w-full px-5">
-        <div className="scene-mask relative mx-auto aspect-[353/300] overflow-hidden" style={{ width: 'min(353px, 100%, var(--scene-max-w, 353px))' }}>
+        <div
+          role="img"
+          aria-label="Evening. The mascot with a backpack looks back over the shoulder, smiling; ahead are the road and a snowy mountain."
+          className="scene-mask relative mx-auto aspect-[353/300] overflow-hidden"
+          style={{ width: 'min(353px, 100%, var(--scene-max-w, 353px))' }}
+        >
           {/* the export is 364 px wide: the 353 px scene starts at x = 5.16 */}
-          <img
-            src={evening}
-            alt="Evening. The mascot with a backpack looks back over the shoulder, smiling; ahead are the road and a snowy mountain."
-            draggable={false}
-            className="absolute top-0 h-full max-w-none"
-            style={{ left: `${(-5.16 / 353) * 100}%`, width: `${(364 / 353) * 100}%` }}
-          />
+          <div className="absolute top-0 h-full" style={{ left: `${(-5.16 / 353) * 100}%`, width: `${(364 / 353) * 100}%` }}>
+            <Part src={eveningSky} />
+            <Part src={eveningStars1} {...stars(0.4)} />
+            <Part src={eveningStars2} {...stars(1.6)} />
+            <Part src={eveningLand} />
+            <Part src={eveningBody} />
+            <Part
+              src={eveningHead}
+              origin={[127, 176, 364, 300]}
+              from={{ rotate: 7 }}
+              move={{ rotate: [7, 7, -2, 0] }}
+              transition={{ duration: 1.3, delay: 0.3, ease: EASE_IN_OUT }}
+            />
+            {/* the face comes round from the far side of the head */}
+            <Part
+              src={eveningFace}
+              origin={[70, 105, 364, 300]}
+              from={{ scaleX: 0.1, opacity: 0 }}
+              move={{ scaleX: [0.1, 0.1, 1.05, 1], opacity: [0, 0, 1, 1] }}
+              transition={{ duration: 1.3, delay: 0.35, ease: EASE_IN_OUT }}
+            />
+          </div>
         </div>
       </div>
       <div className="flex w-full flex-col gap-4 px-5 text-center">
         <div className="flex flex-col gap-2">
-          <h1 className="text-display text-ink">What a stretch of road you’ve&nbsp;walked!</h1>
-          <p className="text-body text-muted">Let’s take the next one for the same reason:</p>
+          <motion.h1 {...fadeUp(0.25)} className="text-display text-ink">
+            What a stretch of road you’ve&nbsp;walked!
+          </motion.h1>
+          <motion.p {...fadeUp(0.4)} className="text-body text-muted">
+            Let’s take the next one for the same reason:
+          </motion.p>
         </div>
-        <p className="rounded-lg bg-surface px-5 py-4 text-sentence text-ink">“so I can pass the final exam”</p>
+        <motion.p {...fadeUp(0.6)} className="rounded-lg bg-surface px-5 py-4 text-sentence text-ink">
+          “so I can pass the final exam”
+        </motion.p>
       </div>
     </Stage>
   );
@@ -128,31 +318,48 @@ export function Road({ onNext, onClose }: Props) {
 /* x is a share of the width, so the arrangement spreads out on wider phones */
 const at = (x: number, y: number) => ({ left: `${(x / 393) * 100}%`, top: y });
 
-function Sticker({ art, size, x, y, turn }: StickerPlace) {
-  const box = size * 1.3; // the art is 52 px for a 40 px sticker: room for the paper edge
+type Flight = { from: { x: number; y: number }; still: boolean };
+
+/** Flies from the box to its place in an arc: up by `lift`, then down. `packed` ones are seen inside the box. */
+function Sticker({ art, size, x, y, turn, from, lift, delay, time, packed, still }: StickerPlace & Flight & { lift: number; delay: number; time: number; packed?: boolean }) {
+  const side = size * 1.3; // the art is 52 px for a 40 px sticker: room for the paper edge
   return (
-    <img
+    <motion.img
       src={STICKER_ART[art]}
       alt=""
       draggable={false}
       className="absolute max-w-none -translate-1/2"
-      style={{ ...at(x, y), width: box, height: box, rotate: `${turn}deg` }}
+      style={{ ...at(x, y), width: side, height: side }}
+      initial={still ? { rotate: turn } : { ...from, rotate: turn - 40, scale: packed ? 1.2 : 0.4, opacity: packed ? 1 : 0 }}
+      animate={still ? undefined : { x: 0, y: [from.y, Math.min(from.y, 0) - lift, 0], rotate: turn, scale: packed ? [1.2, 1.45, 1] : 1, opacity: 1 }}
+      transition={{
+        duration: time,
+        delay,
+        ease: 'easeOut',
+        y: { duration: time, delay, times: [0, 0.38, 1], ease: ['easeOut', packed ? [0.4, 0, 0.3, 1.25] : [0.5, 0, 0.8, 0.9]] },
+        opacity: { duration: 0.1, delay },
+      }}
     />
   );
 }
 
-function Confetti({ kind, x, y, turn, color }: ConfettiPiece) {
-  const style = { ...at(x, y), rotate: `${turn}deg` };
+function Confetti({ kind, x, y, turn, color, from, still }: ConfettiPiece & Flight) {
+  const motionProps = {
+    initial: still ? { rotate: turn } : { ...from, rotate: turn + 200, scale: 0, opacity: 0 },
+    animate: still ? undefined : { x: 0, y: [from.y, Math.min(from.y, 0) - 50, 0], rotate: turn, scale: 1, opacity: 1 },
+    transition: { duration: 1.1, delay: T.lid + 0.04, ease: EASE_OUT, opacity: { duration: 0.05, delay: T.lid + 0.04 } },
+  };
   if (kind === 'curl')
     return (
-      <svg className="absolute -translate-1/2" style={style} width="20" height="12" viewBox="-2 -2 20 12" fill="none">
+      <motion.svg {...motionProps} className="absolute -translate-1/2" style={at(x, y)} width="20" height="12" viewBox="-2 -2 20 12" fill="none">
         <path d="M0 6c3-6 6-6 8-2s5 4 8-2" stroke={color} strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
+      </motion.svg>
     );
   return (
-    <span
+    <motion.span
+      {...motionProps}
       className={`absolute -translate-1/2 ${kind === 'dot' ? 'size-2 rounded-full' : 'h-3 w-1.5 rounded-[2px]'}`}
-      style={{ ...style, background: color }}
+      style={{ ...at(x, y), background: color }}
     />
   );
 }

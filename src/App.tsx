@@ -68,7 +68,7 @@ export default function App() {
   }, []);
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="wait">
       <motion.div
         key={route.view}
         className="h-full"

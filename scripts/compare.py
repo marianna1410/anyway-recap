@@ -36,7 +36,7 @@ font = ImageFont.load_default(size=16)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/google-chrome")
-    page = browser.new_page(viewport={"width": 760, "height": 960}, device_scale_factor=1)
+    page = browser.new_page(viewport={"width": 760, "height": 960}, device_scale_factor=1, reduced_motion="reduce")
     for name in names:
         query, ref_name = SCREENS[name]
         page.goto(f"http://localhost:4173/?screen={query}&frame=figma")
