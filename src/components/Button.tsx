@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { ArrowIcon } from './Icons';
 
 /* Figma components: Button (primary / secondary / text) and IconButton (ghost).
@@ -17,6 +17,7 @@ const variants = {
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: keyof typeof variants;
   trailingIcon?: boolean;
+  ref?: Ref<HTMLButtonElement>;
   children: ReactNode;
 };
 

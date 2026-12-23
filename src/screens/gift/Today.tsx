@@ -7,7 +7,10 @@ import checkTodo from '../../assets/figma/check-todo.svg';
 import confettiCorner from '../../assets/figma/confetti-corner.svg';
 import sheetArm from '../../assets/figma/gift-sheet-arm.svg';
 import sheetBack from '../../assets/figma/gift-sheet-back.svg';
-import sheetFront from '../../assets/figma/gift-sheet-front.svg';
+import sheetEyes from '../../assets/figma/gift-sheet-eyes.svg';
+import sheetHead from '../../assets/figma/gift-sheet-head.svg';
+import sheetPoint from '../../assets/figma/gift-sheet-point.svg';
+import sheetSmile from '../../assets/figma/gift-sheet-smile.svg';
 import sheetGift from '../../assets/figma/gift-sheet-gift.svg';
 import spark1 from '../../assets/figma/gift-sheet-spark-1.svg';
 import spark2 from '../../assets/figma/gift-sheet-spark-2.svg';
@@ -23,6 +26,10 @@ import type { GiftScreen } from '../../prototypes/Gift';
 import { Part, Twinkle } from './Part';
 
 export type TodayState = 'today' | 'sheet' | 'card';
+/* Focus without scrolling: a focused button inside a sheet that is still off-screen made the browser
+   scroll the whole phone, and Today jumped. */
+const focusQuietly = (el: HTMLElement | null) => el?.focus({ preventScroll: true });
+
 const SHEET_DELAY = 950; // ms between the check and the sheet
 
 /* Figma «Today — check-in 30 (coach mark)», «… (sheet after the 30th check-in)» and «… (card, same day)».
@@ -74,7 +81,7 @@ export function Today({ state, go }: { state: TodayState; go: (s: GiftScreen) =>
 
       <ScreenPortal slot="overlay">
         <AnimatePresence>
-          {state === 'today' && !checked && <CoachMark key="coach" height={cardHeight} onCheck={check} />}
+          {state === 'today' && <CoachMark key="coach" checked={checked} height={cardHeight} onCheck={check} />}
           {state === 'sheet' && <RewardSheet key="sheet" onOpen={() => go('wrapped')} onClose={() => go('card')} />}
         </AnimatePresence>
       </ScreenPortal>
@@ -157,7 +164,8 @@ function RewardCard({ onOpen }: { onOpen: () => void }) {
 }
 
 /* Demo layer, not part of the app: everything is dimmed except the habit to check off. */
-function CoachMark({ height, onCheck }: { height: number; onCheck: () => void }) {
+/* After the check only the tip goes: the dimming stays and passes to the sheet's scrim, so Today never flashes. */
+function CoachMark({ height, checked, onCheck }: { height: number; checked: boolean; onCheck: () => void }) {
   const reduce = useReducedMotion();
   const pulse = (delay: number) =>
     reduce ? {} : { animate: { scale: [0.86, 1.1, 0.86] }, transition: { duration: 1.8, delay, ease: EASE_IN_OUT, repeat: Infinity } };
@@ -168,21 +176,24 @@ function CoachMark({ height, onCheck }: { height: number; onCheck: () => void })
       className="pointer-events-auto absolute inset-0 overflow-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: { duration: 0.3 } }}
-      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
     >
       <button
         type="button"
-        autoFocus
+        ref={focusQuietly}
+        disabled={checked}
         onClick={onCheck}
         aria-describedby="coach-tip"
         aria-label="Check off Read 10 pages"
         className="absolute inset-x-5 rounded-lg outline-2 outline-offset-0 outline-surface shadow-[0_0_0_2000px_var(--color-scrim)]"
         style={{ top, height }}
       >
-        <motion.span {...pulse(0.12)} className="absolute top-1/2 left-8 size-16 -translate-1/2 rounded-full bg-accent/8" />
-        <motion.span {...pulse(0)} className="absolute top-1/2 left-8 size-11 -translate-1/2 rounded-full bg-accent/16" />
+        <span className={`absolute inset-0 transition-opacity duration-200 ${checked ? 'opacity-0' : ''}`}>
+          <motion.span {...pulse(0.12)} className="absolute top-1/2 left-8 size-16 -translate-1/2 rounded-full bg-accent/8" />
+          <motion.span {...pulse(0)} className="absolute top-1/2 left-8 size-11 -translate-1/2 rounded-full bg-accent/16" />
+        </span>
       </button>
-      <div className="pointer-events-none absolute left-5 w-[264px]" style={{ top: `calc(${top} + ${height + 4}px)` }}>
+      <div className={`pointer-events-none absolute left-5 w-[264px] transition-opacity duration-200 ${checked ? 'opacity-0' : ''}`} style={{ top: `calc(${top} + ${height + 4}px)` }}>
         <svg className="ml-6 block" width="16" height="8" aria-hidden="true">
           <path d="M0 8 8 0l8 8Z" fill="var(--color-ink)" />
         </svg>
@@ -192,6 +203,87 @@ function CoachMark({ height, onCheck }: { height: number; onCheck: () => void })
         </div>
       </div>
     </motion.div>
+  );
+}
+
+/*
+ * A small scene, 5.4 s, that plays again after a pause. The gift hops → the mascot looks at it, the mouth
+ * drops open and a hand goes up to it → then it looks back at us and points at the gift.
+ */
+const SCENE = 5.4;
+const act = (times: number[], ease: 'easeInOut' | 'linear' = 'easeInOut') => ({
+  duration: SCENE,
+  times: times.map((t) => t / SCENE),
+  delay: 0.5,
+  repeat: Infinity,
+  repeatDelay: 1.6,
+  ease,
+});
+const LOOK = [0, 0.7, 1, 2.9, 3.25, SCENE]; // to the gift and back to us
+const GASP = [0, 1, 1.08, 3, 3.08, SCENE]; // smile ↔ open mouth
+
+function GiftOnTheRoad() {
+  const reduce = useReducedMotion();
+  const box = [353, 220] as const;
+  const neck = { transformOrigin: `${(113.5 / 353) * 100}% ${(94 / 220) * 100}%` };
+  return (
+    <>
+      <Part src={sheetBack} />
+      <Twinkle src={spark1} at={[178.4, 147, ...box]} />
+      <Twinkle src={spark2} at={[126.4, 155.3, ...box]} delay={0.5} />
+      <Twinkle src={spark3} at={[185.5, 172.8, ...box]} delay={1} />
+      <Part
+        src={sheetGift}
+        origin={[153.5, 196, ...box]}
+        move={{
+          y: ['0%', '0%', '-7%', '0%', '0%', '-9%', '0%', '0%', '-5%', '0%', '0%', '-7%', '0%', '0%'],
+          scaleY: [1, 0.86, 1.06, 0.9, 0.86, 1.07, 0.88, 1, 1.04, 1, 0.88, 1.06, 0.9, 1],
+          rotate: [0, 0, -5, 0, 0, 6, 0, 0, -3, 0, 0, 5, 0, 0],
+        }}
+        transition={act([0, 0.12, 0.34, 0.56, 0.68, 0.94, 1.2, 1.8, 2, 2.2, 3.7, 3.94, 4.18, SCENE])}
+      />
+      {/* hangs by the side, then points: twice, to be sure we got it */}
+      <Part
+        src={sheetPoint}
+        origin={[113.8, 111.6, ...box]}
+        from={{ rotate: 32 }}
+        move={{ rotate: [32, 32, -8, 4, -8, 0, 0, 32] }}
+        transition={act([0, 3.2, 3.55, 3.8, 4.05, 4.3, 5, SCENE])}
+      />
+      <motion.div
+        className="absolute inset-0"
+        style={neck}
+        animate={reduce ? undefined : { rotate: [0, 0, 9, 7, 9, -3, 0, 0] }}
+        transition={act([0, 0.7, 1, 2, 2.9, 3.25, 3.6, SCENE])}
+      >
+        <Part src={sheetHead} />
+        <motion.div
+          className="absolute inset-0"
+          animate={reduce ? undefined : { x: ['0%', '0%', '4.4%', '4.4%', '0%', '0%'], y: ['0%', '0%', '3%', '3%', '0%', '0%'] }}
+          transition={act(LOOK)}
+        >
+          <Part src={sheetEyes} origin={[110, 62, ...box]} move={{ scale: [1, 1, 1.22, 1.22, 1, 1] }} transition={act(GASP)} />
+          <Part src={sheetSmile} move={{ opacity: [1, 1, 0, 0, 1, 1] }} transition={act(GASP, 'linear')} />
+          <motion.svg
+            className="absolute inset-0 size-full"
+            viewBox="0 0 353 220"
+            style={{ transformOrigin: `${(112 / 353) * 100}% ${(75 / 220) * 100}%` }}
+            initial={{ opacity: 0, scale: 0.4 }}
+            animate={reduce ? undefined : { opacity: [0, 0, 1, 1, 0, 0], scale: [0.4, 0.4, 1, 1, 0.4, 0.4] }}
+            transition={act(GASP)}
+          >
+            <path d="M112 70.6c2.3 0 3.7 2 3.6 4.5-.1 2.6-1.6 4.4-3.8 4.3-2.2-.1-3.5-1.9-3.4-4.4.1-2.5 1.5-4.4 3.6-4.4Z" fill="var(--color-ink)" />
+          </motion.svg>
+        </motion.div>
+      </motion.div>
+      {/* one arm: raised to say hello, brought to the mouth in surprise */}
+      <Part
+        src={sheetArm}
+        origin={[113.8, 111.6, ...box]}
+        move={{ rotate: [0, 0, 76, 71, 76, 0, 10, 0, 0], scale: [1, 1, 0.82, 0.82, 0.82, 1, 1, 1, 1] }}
+        transition={act([0, 1, 1.35, 2, 2.85, 3.25, 3.5, 3.75, SCENE])}
+      />
+    </>
   );
 }
 
@@ -224,24 +316,7 @@ function RewardSheet({ onOpen, onClose }: { onOpen: () => void; onClose: () => v
             className="relative aspect-[353/220] w-full overflow-hidden rounded-lg"
           >
             <img src={skyBitmap} alt="" draggable={false} className="absolute inset-0 size-full" />
-            <Part src={sheetBack} />
-            <Twinkle src={spark1} at={[178.4, 147, 353, 220]} />
-            <Twinkle src={spark2} at={[126.4, 155.3, 353, 220]} delay={0.5} />
-            <Twinkle src={spark3} at={[185.5, 172.8, 353, 220]} delay={1} />
-            <Part
-              src={sheetGift}
-              origin={[153.5, 196, 353, 220]}
-              move={{ scaleY: [1, 0.92, 1.06, 1], y: ['0%', '0%', '-2%', '0%'] }}
-              transition={{ duration: 0.6, delay: 1.9, repeat: Infinity, repeatDelay: 2.6, ease: EASE_IN_OUT }}
-            />
-            {/* waves twice, then again now and then */}
-            <Part
-              src={sheetArm}
-              origin={[113.8, 111.6, 353, 220]}
-              move={{ rotate: [0, 13, -5, 13, -5, 0] }}
-              transition={{ duration: 1.4, delay: 0.5, repeat: Infinity, repeatDelay: 3.4, ease: EASE_IN_OUT }}
-            />
-            <Part src={sheetFront} />
+            <GiftOnTheRoad />
           </div>
           <div className="flex flex-col gap-2 text-center">
             <h2 id="sheet-title" className="text-title-sm text-ink">
@@ -250,7 +325,7 @@ function RewardSheet({ onOpen, onClose }: { onOpen: () => void; onClose: () => v
             <p className="text-body text-muted">Let’s open what you promised yourself.</p>
           </div>
           <div className="flex flex-col gap-3 text-center">
-            <Button autoFocus className="w-full" onClick={onOpen}>
+            <Button ref={focusQuietly} className="w-full" onClick={onOpen}>
               Pick up my gift
             </Button>
             <p className="text-caption text-muted">You can open it anytime in Rewards.</p>

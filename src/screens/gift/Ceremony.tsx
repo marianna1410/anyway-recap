@@ -11,6 +11,7 @@ import eveningStars1 from '../../assets/figma/gift-evening-stars-1.svg';
 import eveningStars2 from '../../assets/figma/gift-evening-stars-2.svg';
 import lid from '../../assets/figma/gift-lid.svg';
 import wrappedBack from '../../assets/figma/gift-wrapped-back.svg';
+import wrappedBody from '../../assets/figma/gift-wrapped-body.svg';
 import wrappedGift from '../../assets/figma/gift-wrapped-gift.svg';
 import wrappedHead from '../../assets/figma/gift-wrapped-head.svg';
 import spark1 from '../../assets/figma/gift-wrapped-spark-1.svg';
@@ -22,6 +23,7 @@ import { CloseIcon, SoundOffIcon, SoundOnIcon } from '../../components/Icons';
 import { EASE_IN_OUT, EASE_OUT, useFadeUp, useSoundSetting, useTimeline } from '../../motion/kit';
 import { Part, Twinkle } from './Part';
 import { CONFETTI, FALLEN, FLYING, PACKED, PEEKING, STICKER_ART, type ConfettiPiece, type StickerPlace } from './stickers';
+import { tumble, type Body } from './tumble';
 
 /* Shared frame of the three ceremony screens: sound and close, content in the middle, one button. */
 function Stage({ action, onNext, onClose, behind, ready = true, children }: { action: string; onNext: () => void; onClose: () => void; behind?: ReactNode; ready?: boolean; children: ReactNode }) {
@@ -65,7 +67,11 @@ export function Wrapped({ onNext, onClose }: Props) {
         aria-label="The mascot stands by the road, beaming, and holds out a wrapped gift."
         className="gift-scene relative aspect-[393/300] shrink-0"
       >
-        <Part src={wrappedBack} />
+        {/* the road melts into the paper: a mask leaves no edge */}
+        <div className="absolute inset-0 [mask-image:linear-gradient(#000_81%,transparent_97%)]">
+          <Part src={wrappedBack} />
+        </div>
+        <Part src={wrappedBody} />
         <Part
           src={wrappedGift}
           origin={[162, 180, 393, 300]}
@@ -89,7 +95,7 @@ export function Wrapped({ onNext, onClose }: Props) {
         <motion.h1 {...fadeUp(0.25)} className="text-display text-balance text-ink">
           You did it 30 times, just as you promised
         </motion.h1>
-        <motion.p {...fadeUp(0.35)} className="text-body text-balance text-muted">
+        <motion.p {...fadeUp(0.35)} className="text-body text-muted">
           I’m glad you made it this far. Let’s celebrate this moment.
         </motion.p>
       </div>
@@ -104,8 +110,9 @@ const T = {
   lid: 2.6, // the lid flies off, confetti bursts
   jump: 2.72, // stickers jump out one by one
   photo: 3.4, // the photo grows out of the box
-  fall: 3.5, // more stickers drop to the bottom
-  text: 4.4,
+  fall: 2.95, // more stickers drop to the bottom, bounce and roll
+  button: 3.7,
+  text: 4.2,
 };
 const WOBBLE = [0, -0.8, 0.8, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5, -3.4, 3.4, -4.4, 4.4, -5.4, 5.4, -5.8, 5.8, 0];
 
@@ -123,7 +130,7 @@ export function Opened({ onNext, onClose }: Props) {
       [T.lid, () => sound.tada()],
       [T.lid + 0.02, () => sound.pageTurn()],
       ...[0, 2, 4, 6, 8, 10].map((i): [number, () => void] => [T.jump + i * 0.06, () => sound.pop()]),
-      [T.text, () => setReady(true)],
+      [T.button, () => setReady(true)],
     ],
     !reduce,
   );
@@ -136,19 +143,26 @@ export function Opened({ onNext, onClose }: Props) {
       ready={ready}
       behind={
         <div ref={floor} className="pointer-events-none absolute inset-x-0 bottom-0 h-0" aria-hidden="true">
-          {place &&
-            FALLEN.map((s, i) => (
-              <Sticker key={i} {...s} from={{ x: place.w / 2 - px(s.x, place.w), y: place.up - s.y }} lift={170} delay={T.fall + i * 0.07} time={1.15} still={reduce} />
-            ))}
+          {place && (
+            <>
+              {CONFETTI.map((c, i) => (
+                <Tumbling key={`c${i}`} x={c.x} y={c.y} turn={c.turn} body={BODY[c.kind]} place={place} delay={T.lid + 0.03 + (i % 6) * 0.03} push={(i * 37) % 170} still={reduce}>
+                  <Paper {...c} />
+                </Tumbling>
+              ))}
+              {FALLEN.map((f, i) => (
+                <Tumbling key={`s${i}`} x={f.x} y={f.y} turn={f.turn} body={BODY.sticker} radius={f.size / 2} place={place} delay={T.fall + i * 0.07} push={(i * 53) % 130} still={reduce}>
+                  <img src={STICKER_ART[f.art]} alt="" draggable={false} className="max-w-none" style={{ width: f.size * 1.3, height: f.size * 1.3 }} />
+                </Tumbling>
+              ))}
+            </>
+          )}
         </div>
       }
     >
       {/* 56 px above and below: confetti and stickers never reach the top buttons or the text */}
       <div ref={stage} className="relative mt-14 h-[300px] w-full shrink-0">
         {!reduce && <GiftBox />}
-        <div className="absolute inset-0" aria-hidden="true">
-          {place && CONFETTI.map((c, i) => <Confetti key={i} {...c} from={{ x: place.w / 2 - px(c.x, place.w), y: CENTRE - c.y }} still={reduce} />)}
-        </div>
         <motion.div
           className="absolute left-1/2 -translate-1/2 rounded-md bg-surface p-2 shadow-overlay"
           style={{ top: CENTRE }}
@@ -168,7 +182,7 @@ export function Opened({ onNext, onClose }: Props) {
             FLYING.map((s, i) => {
               const [dx, dy] = PACKED[i];
               return (
-                <Sticker key={i} {...s} from={{ x: place.w / 2 + dx - px(s.x, place.w), y: CENTRE + dy - s.y }} packed lift={70} delay={T.jump + i * 0.06} time={0.95} still={reduce} />
+                <Sticker key={i} {...s} from={{ x: place.w / 2 + dx - px(s.x, place.w), y: CENTRE + dy - s.y }} lift={70} delay={T.jump + i * 0.06} time={0.95} still={reduce} />
               );
             })}
         </div>
@@ -320,8 +334,8 @@ const at = (x: number, y: number) => ({ left: `${(x / 393) * 100}%`, top: y });
 
 type Flight = { from: { x: number; y: number }; still: boolean };
 
-/** Flies from the box to its place in an arc: up by `lift`, then down. `packed` ones are seen inside the box. */
-function Sticker({ art, size, x, y, turn, from, lift, delay, time, packed, still }: StickerPlace & Flight & { lift: number; delay: number; time: number; packed?: boolean }) {
+/** Flies from the box to its place in an arc: up by `lift`, then down. */
+function Sticker({ art, size, x, y, turn, from, lift, delay, time, still }: StickerPlace & Flight & { lift: number; delay: number; time: number }) {
   const side = size * 1.3; // the art is 52 px for a 40 px sticker: room for the paper edge
   return (
     <motion.img
@@ -330,36 +344,55 @@ function Sticker({ art, size, x, y, turn, from, lift, delay, time, packed, still
       draggable={false}
       className="absolute max-w-none -translate-1/2"
       style={{ ...at(x, y), width: side, height: side }}
-      initial={still ? { rotate: turn } : { ...from, rotate: turn - 40, scale: packed ? 1.2 : 0.4, opacity: packed ? 1 : 0 }}
-      animate={still ? undefined : { x: 0, y: [from.y, Math.min(from.y, 0) - lift, 0], rotate: turn, scale: packed ? [1.2, 1.45, 1] : 1, opacity: 1 }}
+      initial={still ? { rotate: turn } : { ...from, rotate: turn - 40, scale: 1.2 }}
+      animate={still ? undefined : { x: 0, y: [from.y, Math.min(from.y, 0) - lift, 0], rotate: turn, scale: [1.2, 1.45, 1] }}
       transition={{
         duration: time,
         delay,
         ease: 'easeOut',
-        y: { duration: time, delay, times: [0, 0.38, 1], ease: ['easeOut', packed ? [0.4, 0, 0.3, 1.25] : [0.5, 0, 0.8, 0.9]] },
-        opacity: { duration: 0.1, delay },
+        y: { duration: time, delay, times: [0, 0.38, 1], ease: ['easeOut', [0.4, 0, 0.3, 1.25]] },
       }}
     />
   );
 }
 
-function Confetti({ kind, x, y, turn, color, from, still }: ConfettiPiece & Flight) {
-  const motionProps = {
-    initial: still ? { rotate: turn } : { ...from, rotate: turn + 200, scale: 0, opacity: 0 },
-    animate: still ? undefined : { x: 0, y: [from.y, Math.min(from.y, 0) - 50, 0], rotate: turn, scale: 1, opacity: 1 },
-    transition: { duration: 1.1, delay: T.lid + 0.04, ease: EASE_OUT, opacity: { duration: 0.05, delay: T.lid + 0.04 } },
-  };
+/* Dots and round stickers roll, strips flop over and lie down, curls barely slide */
+const BODY: Record<ConfettiPiece['kind'] | 'sticker', Body> = {
+  sticker: { radius: 16, air: 0.5, bounce: 0.42, roll: 1.9, up: 620 },
+  dot: { radius: 4, air: 2.2, bounce: 0.5, roll: 1.3, up: 980 },
+  strip: { radius: 6, air: 3, bounce: 0.3, roll: 3.4, up: 1120 },
+  curl: { radius: 9, air: 3.4, bounce: 0.25, roll: 3.8, up: 1180 },
+};
+
+/** Thrown out of the box, falls, bounces and rolls to its place at the bottom of the screen. */
+function Tumbling({ x, y, turn, body, radius = body.radius, place, delay, push, still, children }: { x: number; y: number; turn: number; body: Body; radius?: number; place: { w: number; up: number }; delay: number; push: number; still: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (still || !ref.current) return;
+    const home = px(x, place.w);
+    // start on the far side of the box, so every piece has some way to travel and roll
+    const start = Math.max(0.24 * place.w, Math.min(0.76 * place.w, home + (home < place.w / 2 ? 60 + push : -60 - push)));
+    const { frames, duration } = tumble({ ...body, radius, up: body.up * (0.8 + ((push * 7) % 40) / 100) }, { x: start - home, y: place.up - y }, turn);
+    const fall = ref.current.animate(frames, { duration, delay: delay * 1000, fill: 'backwards' });
+    const show = ref.current.animate([{ opacity: 0 }, { opacity: 0 }], { duration: delay * 1000 });
+    return () => {
+      fall.cancel();
+      show.cancel();
+    };
+  }, [x, y, turn, body, radius, place, delay, push, still]);
+  return (
+    <span ref={ref} className="absolute block -translate-1/2 will-change-transform" style={{ ...at(x, y), transform: `rotate(${turn}deg)` }}>
+      {children}
+    </span>
+  );
+}
+
+function Paper({ kind, color }: ConfettiPiece) {
   if (kind === 'curl')
     return (
-      <motion.svg {...motionProps} className="absolute -translate-1/2" style={at(x, y)} width="20" height="12" viewBox="-2 -2 20 12" fill="none">
+      <svg className="block" width="20" height="12" viewBox="-2 -2 20 12" fill="none">
         <path d="M0 6c3-6 6-6 8-2s5 4 8-2" stroke={color} strokeWidth="2.4" strokeLinecap="round" />
-      </motion.svg>
+      </svg>
     );
-  return (
-    <motion.span
-      {...motionProps}
-      className={`absolute -translate-1/2 ${kind === 'dot' ? 'size-2 rounded-full' : 'h-3 w-1.5 rounded-[2px]'}`}
-      style={{ ...at(x, y), background: color }}
-    />
-  );
+  return <span className={`block ${kind === 'dot' ? 'size-2 rounded-full' : 'h-3 w-1.5 rounded-[2px]'}`} style={{ background: color }} />;
 }

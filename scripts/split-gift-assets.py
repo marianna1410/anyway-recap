@@ -48,16 +48,18 @@ def layers(name, parts):
     while len(list(g)) == 1:
         g = list(g)[0]
     items = list(g)
-    for part, (first, last) in parts.items():
-        picked = items[first : last + 1]
+    for part, which in parts.items():
+        picked = [items[i] for i in which] if isinstance(which, list) else items[which[0] : which[1] + 1]
         s = ET.Element(NS + "svg", {"width": r.get("width"), "height": r.get("height"), "viewBox": r.get("viewBox"), "fill": "none"})
         s.extend(copy.deepcopy(picked))
         s.append(copy.deepcopy(r.find(NS + "defs")))
         ET.ElementTree(s).write(OUT / f"{name}-{part}.svg", encoding="unicode")
 
 
-layers("gift-sheet", {"back": (2, 18), "spark-1": (19, 19), "spark-2": (20, 20), "spark-3": (21, 21), "gift": (22, 28), "arm": (29, 29), "front": (30, 41)})
-layers("gift-wrapped", {"back": (0, 18), "gift": (19, 29), "spark-1": (30, 30), "spark-2": (31, 31), "spark-3": (32, 32), "head": (33, 43)})
+layers("gift-sheet", {"back": (2, 18), "spark-1": (19, 19), "spark-2": (20, 20), "spark-3": (21, 21), "gift": (22, 28), "arm": (29, 29), "point": (30, 30), "head": [31, 32, 41], "eyes": (33, 38), "smile": (39, 40)})
+# back stops before the fade rect: its flat colour left a visible line on the paper, CSS fades the road instead.
+# The hands (28, 29) are left out: the mascot has no fingers anywhere else.
+layers("gift-wrapped", {"back": (0, 11), "body": (13, 18), "gift": (19, 27), "spark-1": (30, 30), "spark-2": (31, 31), "spark-3": (32, 32), "head": (33, 43)})
 # Figma drops the blur of the evening mask in SVG: the soft edge comes from .scene-mask in CSS
 layers("gift-evening", {"sky": (0, 0), "stars-1": (1, 4), "stars-2": (5, 8), "land": (9, 16), "body": (17, 27), "head": (28, 30), "face": (31, 33)})
 

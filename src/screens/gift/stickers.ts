@@ -8,7 +8,8 @@ import smiley from '../../assets/figma/sticker-smiley.svg';
 import star from '../../assets/figma/sticker-star.svg';
 
 /* Positions from Figma «Ceremony B — opened (photo)»: centres in px for a 393 px wide screen.
-   FLYING and CONFETTI count from the top of the 300 px stage, FALLEN from the bottom of the screen. */
+   FLYING counts from the top of the 300 px stage, FALLEN and CONFETTI (where the pieces come to rest) from
+   the bottom of the screen. */
 export const STICKER_ART = { bow, butterfly, candy, flower, heart, pretzel, smiley, star };
 export type StickerPlace = { art: keyof typeof STICKER_ART; size: number; x: number; y: number; turn: number };
 export type ConfettiPiece = { kind: 'strip' | 'dot' | 'curl'; x: number; y: number; turn: number; color: string };
@@ -42,28 +43,28 @@ export const FALLEN: StickerPlace[] = [
 ];
 
 export const CONFETTI: ConfettiPiece[] = [
-  { kind: 'strip', x: 29.6, y: -36.3, turn: -30, color: 'var(--blue-600)' },
-  { kind: 'dot', x: 74, y: -44, turn: 0, color: 'var(--clay-400)' },
-  { kind: 'curl', x: 124.6, y: -24.6, turn: 20, color: 'var(--sand-300)' },
-  { kind: 'strip', x: 174.7, y: -53.6, turn: -60, color: 'var(--blue-400)' },
-  { kind: 'dot', x: 218, y: -34, turn: 0, color: 'var(--green-600)' },
-  { kind: 'strip', x: 261, y: -43.4, turn: 35, color: 'var(--red-700)' },
-  { kind: 'curl', x: 314.4, y: -31.4, turn: -15, color: 'var(--blue-600)' },
-  { kind: 'dot', x: 356, y: -38, turn: 0, color: 'var(--clay-400)' },
-  { kind: 'strip', x: 20.7, y: 69.2, turn: -70, color: 'var(--sand-300)' },
-  { kind: 'strip', x: 376.2, y: 70.7, turn: 25, color: 'var(--blue-400)' },
-  { kind: 'dot', x: 10, y: 190, turn: 0, color: 'var(--green-600)' },
-  { kind: 'dot', x: 384, y: 200, turn: 0, color: 'var(--red-700)' },
-  { kind: 'strip', x: 50.2, y: 290.7, turn: -40, color: 'var(--blue-600)' },
-  { kind: 'dot', x: 104, y: 304, turn: 0, color: 'var(--clay-400)' },
-  { kind: 'curl', x: 164.4, y: 293.4, turn: -10, color: 'var(--sand-300)' },
-  { kind: 'strip', x: 232.3, y: 305.6, turn: 60, color: 'var(--blue-400)' },
-  { kind: 'dot', x: 296, y: 296, turn: 0, color: 'var(--green-600)' },
-  { kind: 'curl', x: 369, y: 290.8, turn: 15, color: 'var(--red-700)' },
-  { kind: 'dot', x: 144, y: 16, turn: 0, color: 'var(--blue-600)' },
-  { kind: 'strip', x: 254.9, y: 8.6, turn: -20, color: 'var(--clay-400)' },
-  { kind: 'curl', x: 204.3, y: -19.6, turn: -30, color: 'var(--sand-300)' },
-  { kind: 'dot', x: 336, y: 16, turn: 0, color: 'var(--blue-400)' },
+  { kind: 'strip', x: 69, y: -73, turn: 95, color: 'var(--blue-600)' },
+  { kind: 'dot', x: 278, y: -73, turn: 0, color: 'var(--clay-400)' },
+  { kind: 'curl', x: 369, y: -67, turn: -11, color: 'var(--sand-300)' },
+  { kind: 'strip', x: 77, y: -67, turn: 76, color: 'var(--blue-400)' },
+  { kind: 'dot', x: 13, y: -10, turn: 0, color: 'var(--green-600)' },
+  { kind: 'strip', x: 242, y: -67, turn: 83, color: 'var(--red-700)' },
+  { kind: 'curl', x: 207, y: -72, turn: 9, color: 'var(--blue-600)' },
+  { kind: 'dot', x: 325, y: -74, turn: 0, color: 'var(--clay-400)' },
+  { kind: 'strip', x: 27, y: -71, turn: 102, color: 'var(--sand-300)' },
+  { kind: 'strip', x: 41, y: -67, turn: 100, color: 'var(--blue-400)' },
+  { kind: 'dot', x: 167, y: -69, turn: 0, color: 'var(--green-600)' },
+  { kind: 'dot', x: 182, y: -75, turn: 0, color: 'var(--red-700)' },
+  { kind: 'strip', x: 133, y: -75, turn: 88, color: 'var(--blue-600)' },
+  { kind: 'dot', x: 147, y: -65, turn: 0, color: 'var(--clay-400)' },
+  { kind: 'curl', x: 225, y: -69, turn: -11, color: 'var(--sand-300)' },
+  { kind: 'strip', x: 98, y: -77, turn: 88, color: 'var(--blue-400)' },
+  { kind: 'dot', x: 116, y: -72, turn: 0, color: 'var(--green-600)' },
+  { kind: 'curl', x: 291, y: -75, turn: -2, color: 'var(--red-700)' },
+  { kind: 'dot', x: 343, y: -69, turn: 0, color: 'var(--blue-600)' },
+  { kind: 'strip', x: 389, y: -16, turn: 79, color: 'var(--clay-400)' },
+  { kind: 'curl', x: 308, y: -75, turn: -12, color: 'var(--sand-300)' },
+  { kind: 'dot', x: 253, y: -75, turn: 0, color: 'var(--blue-400)' },
 ];
 
 /* Where each FLYING sticker lies inside the closed box, from its centre: they cover the gift */

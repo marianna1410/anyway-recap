@@ -4,6 +4,7 @@ import { unlockAudio } from '../audio/sound';
 import { ScreenPortal } from '../components/Device';
 import { EASE_OUT } from '../motion/kit';
 import { Opened, Road, Wrapped } from '../screens/gift/Ceremony';
+import { preloadGift } from '../screens/gift/preload';
 import { Today, type TodayState } from '../screens/gift/Today';
 
 const SCREENS = ['today', 'sheet', 'card', 'wrapped', 'gift', 'road'] as const;
@@ -30,9 +31,13 @@ export function GiftPrototype({ start, onExit }: { start: GiftScreen; onExit: ()
   const reduce = useReducedMotion();
   const onToday = screen === 'today' || screen === 'sheet' || screen === 'card';
 
+  useEffect(() => void preloadGift(), []);
+
   const go = useCallback((s: GiftScreen) => {
     unlockAudio();
-    setScreen(s);
+    // never start unwrapping before the lid is there to cover the box
+    if (s === 'gift') void preloadGift().then(() => setScreen(s));
+    else setScreen(s);
   }, []);
 
   // Esc: on the sheet it closes the sheet, elsewhere it leaves the prototype
