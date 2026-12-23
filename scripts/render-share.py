@@ -1,7 +1,6 @@
 """Render share assets: Open Graph image (1200 × 630), apple-touch-icon (180), PNG favicon (32).
 
-Uses the Figma logo, the paper grain and a capture of the Intro scene (design/share/intro-scene.png,
-taken from the running app at its final state). Output goes to public/.
+Uses the Figma logo, the paper grain and the layers of the wrapped-gift scene. Output goes to public/.
 """
 from pathlib import Path
 
@@ -12,8 +11,18 @@ PUB = ROOT / "public"
 LOGO = (ROOT / "src/assets/figma/logo.svg").as_uri()
 GRAIN = (ROOT / "src/assets/bitmaps/grain.png").as_uri()
 HEADER = (ROOT / "src/assets/bitmaps/header.webp").as_uri()
-SCENE = (ROOT / "design/share/intro-scene.png").as_uri()
-MASK = (ROOT / "src/assets/bitmaps/scene-mask.png").as_uri()
+FIG = ROOT / "src/assets/figma"
+LAYERS = ["back", "body", "gift", "spark-1", "spark-2", "spark-3", "head"]
+SCENE = "".join(
+    f'<img src="{(FIG / f"gift-wrapped-{n}.svg").as_uri()}" style="position:absolute;inset:0;width:100%;'
+    + ("-webkit-mask:linear-gradient(#000 81%,transparent 97%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in" if n == "back" else "")
+    + '">'
+    for n in LAYERS
+)
+STICKERS = "".join(
+    f'<img src="{(FIG / f"sticker-{n}.svg").as_uri()}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;rotate:{r}deg">'
+    for n, x, y, w, r in [("heart", 600, 96, 62, -12), ("star", 1090, 84, 60, 10), ("butterfly", 1056, 196, 78, 12), ("smiley", 596, 226, 66, -10), ("candy", 1088, 500, 74, 20), ("flower", 612, 504, 60, 8)]
+)
 FS = ROOT / "node_modules/@fontsource-variable"
 SERIF = (FS / "roboto-serif/files/roboto-serif-latin-opsz-normal.woff2").as_uri()
 SANS = (FS / "inter/files/inter-latin-wght-normal.woff2").as_uri()
@@ -31,11 +40,12 @@ OG = BASE + f"""
   <img src="{HEADER}" style="position:absolute;inset:0 auto auto 0;width:1200px;opacity:.9">
   <div style="position:absolute;left:80px;top:84px;width:470px">
     <img src="{LOGO}" width="88" height="88">
-    <h1 style="font:600 68px/74px 'Roboto Serif';letter-spacing:-1px;color:#232123;margin:40px 0 20px">Weekly recap prototype</h1>
-    <p style="font:400 26px/38px Inter;color:#5e554d;margin:0">A habit app looks back at your week and lights up the small wins.</p>
+    <h1 style="font:600 64px/72px 'Roboto Serif';letter-spacing:-1px;color:#232123;margin:40px 0 20px">Take an early<br>look at Anyway</h1>
+    <p style="font:400 26px/38px Inter;color:#5e554d;margin:0">Two prototypes of a habit app: a weekly recap and a gift ceremony.</p>
   </div>
   <p style="position:absolute;left:80px;bottom:52px;margin:0;font:600 22px/30px Inter;color:#756b5f">anyway-recap.vercel.app</p>
-  <img src="{SCENE}" style="position:absolute;right:56px;top:72px;width:560px;-webkit-mask:url('{MASK}') 0 0/100% 100%;mask:url('{MASK}') 0 0/100% 100%">
+  <div style="position:absolute;right:0;top:62px;width:655px;height:500px">{SCENE}</div>
+  {STICKERS}
 </div>"""
 
 ICON = BASE + """

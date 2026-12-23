@@ -20,6 +20,12 @@
   --sand-700: #8e6b48;
   --blue-600: #1f59a7;
   --blue-700: #1b4889;
+  --blue-400: #5593db;
+  --blue-300: #90b7e9;
+  --clay-400: #cc8d68;
+  --green-600: #567e61;
+  --green-700: #46694f;
+  --red-700: #a23f2b;
   --black-8: #23212314;
   --black-12: #2321231f;
   --black-40: #23212366;
@@ -34,6 +40,8 @@
   --color-subtle: var(--warm-500);
   --color-on-ink: var(--warm-100);
   --color-on-accent: var(--warm-50);
+  --color-on-accent-muted: var(--mist-100);
+  --color-success: var(--green-700);
   --color-line: var(--warm-400);
   --color-line-subtle: var(--warm-300);
   --color-focus: var(--warm-900);
@@ -90,6 +98,13 @@
   font-weight: 600;
   font-size: 24px;
   line-height: 30px;
+  letter-spacing: -0.5px;
+}
+@utility text-subheading {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 26px;
   letter-spacing: -0.5px;
 }
 @utility text-sentence {

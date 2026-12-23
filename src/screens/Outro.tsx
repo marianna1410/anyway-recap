@@ -59,7 +59,7 @@ export function OutroScene() {
 export function Outro({ onDone }: { onDone: () => void }) {
   const fadeUp = useFadeUp();
   // background music while the outro is on screen; it fades out on Done, close or going back
-  useTimeline([[0.25, () => sound.music.play()]]);
+  useTimeline([[0.25, () => sound.music.play('outro')]]);
   useEffect(() => () => sound.music.stop(), []);
   return (
     <>

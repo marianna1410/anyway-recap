@@ -21,7 +21,7 @@ name, query, script = sys.argv[1], sys.argv[2], sys.argv[3]
 every = float(sys.argv[4]) if len(sys.argv) > 4 else 0.3
 steps = [s for s in script.split("|") if s]
 tmp = Path(tempfile.mkdtemp())
-VW, VH = 500, 960
+VW, VH = 394, 760
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/google-chrome")
