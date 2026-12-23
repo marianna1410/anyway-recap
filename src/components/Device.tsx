@@ -78,6 +78,7 @@ export function Device({ onExit, children }: { onExit: () => void; children: Rea
             paddingLeft: 'env(safe-area-inset-left)',
             paddingRight: 'env(safe-area-inset-right)',
             // illustrations give way on short screens so text and buttons still fit
+            '--today-top': '16px', // no status bar above it here, the browser bar is right on top
             '--screen-top': 'env(safe-area-inset-top, 0px)',
             '--screen-bottom': 'env(safe-area-inset-bottom, 0px)',
             '--scene-max-w': 'max(200px, calc((100dvh - 390px) * 353 / 300))',

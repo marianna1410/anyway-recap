@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
-import { unlockAudio } from '../audio/sound';
+import { sound, unlockAudio } from '../audio/sound';
 import { RecapTop } from '../components/RecapTop';
 import { EASE_OUT } from '../motion/kit';
 import { Intro } from '../screens/Intro';
@@ -73,6 +73,8 @@ export function RecapPrototype({ start, onExit }: { start: { index: number; advi
   const prev = useCallback(() => {
     if (index > 0) goTo(index - 1, -1);
   }, [index, goTo]);
+
+  useEffect(() => void sound.music.load('outro'), []);
 
   // Keyboard: ← → move between stories, Esc closes (inside a text field Esc only leaves the field)
   useEffect(() => {

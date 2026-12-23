@@ -2,6 +2,15 @@
 
 Each version is a commit on `main`. To go back to one: `git checkout <commit>`; once the project is on Vercel, every deployment can also be restored from the Vercel dashboard.
 
+## 1.1 · Release
+
+- Hub: a new start screen with two prototypes; it replaces the recap's welcome screen and links to the portfolio.
+- Gift ceremony: a second prototype, from checking off day 30 to unwrapping the gift.
+- Unwrapping set to "Tomorrow" by Scott Buckley (CC BY 4.0). Confetti and stickers bounce, roll and come to rest.
+- The browser's Back returns to the hub; on desktop there is an "All prototypes" link next to the phone.
+- Sound switched off and on again now resumes the music where it would have been.
+- New title, description and Open Graph image; README covers both prototypes.
+
 ## 1.0 · Release
 
 - Outro: "The Path of the Goblin King" by Kevin MacLeod (CC BY 4.0) plays quietly as background music, from 0:16, and fades out when the outro is left or sound is turned off.

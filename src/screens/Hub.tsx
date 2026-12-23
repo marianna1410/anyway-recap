@@ -29,7 +29,7 @@ export function Hub({ onOpen }: { onOpen: (id: 'recap' | 'gift') => void }) {
       className="paper paper-hub scroll-quiet fixed inset-0 overflow-x-hidden overflow-y-auto"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <div className="flex min-h-full flex-col px-5 pt-2 pb-4 min-[600px]:px-12 min-[600px]:py-10">
+      <div className="flex min-h-full flex-col px-5 pt-4 pb-4 min-[600px]:px-12 min-[600px]:py-10">
         <motion.header {...fadeUp(0, 0)} className="flex h-11 shrink-0 items-center justify-between">
           <img src={logo} width={44} height={44} alt="Anyway" draggable={false} />
           <p className="text-right text-caption text-muted">
@@ -48,7 +48,7 @@ export function Hub({ onOpen }: { onOpen: (id: 'recap' | 'gift') => void }) {
               <motion.h1 {...fadeUp(0.3)} className="text-title text-ink min-[600px]:text-display">
                 Hi! Take an early look at&nbsp;Anyway
               </motion.h1>
-              <motion.p {...fadeUp(0.4)} className="mx-auto max-w-[339px] text-body text-balance text-muted min-[600px]:max-w-none">
+              <motion.p {...fadeUp(0.4)} className="mx-auto max-w-[339px] text-body text-muted min-[600px]:max-w-none">
                 The app isn’t ready yet, but two prototypes&nbsp;are.
               </motion.p>
             </div>

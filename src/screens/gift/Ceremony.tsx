@@ -17,7 +17,7 @@ import wrappedHead from '../../assets/figma/gift-wrapped-head.svg';
 import spark1 from '../../assets/figma/gift-wrapped-spark-1.svg';
 import spark2 from '../../assets/figma/gift-wrapped-spark-2.svg';
 import spark3 from '../../assets/figma/gift-wrapped-spark-3.svg';
-import { sound } from '../../audio/sound';
+import { GIFT_PEAK, sound } from '../../audio/sound';
 import { Button, IconButton } from '../../components/Button';
 import { CloseIcon, SoundOffIcon, SoundOnIcon } from '../../components/Icons';
 import { EASE_IN_OUT, EASE_OUT, useFadeUp, useSoundSetting, useTimeline } from '../../motion/kit';
@@ -103,18 +103,46 @@ export function Wrapped({ onNext, onClose }: Props) {
   );
 }
 
-/* The unwrapping, in seconds from the tap on «Open reward» (Figma storyboard «A → B») */
+/* The unwrapping, in seconds from the tap on «Open reward» (Figma storyboard «A → B»), set to the music:
+   the box shakes in three growing waves while the orchestra builds, the lid flies off on the loudest chord,
+   and the photo comes out as the music turns soft. */
 const T = {
-  wobble: 0.35, // the box shakes harder and harder, confetti squeezes out
-  hush: 2.3, // a held breath
-  lid: 2.6, // the lid flies off, confetti bursts
-  jump: 2.72, // stickers jump out one by one
-  photo: 3.4, // the photo grows out of the box
-  fall: 2.95, // more stickers drop to the bottom, bounce and roll
-  button: 3.7,
-  text: 4.2,
+  wobble: 0.6,
+  hush: 5.7, // a held breath
+  lid: GIFT_PEAK,
+  jump: GIFT_PEAK + 0.12, // stickers jump out one by one
+  photo: GIFT_PEAK + 0.8, // the photo grows out of the box
+  fall: GIFT_PEAK + 0.35, // more stickers drop to the bottom, bounce and roll
+  button: GIFT_PEAK + 1.1,
+  text: GIFT_PEAK + 1.6,
 };
-const WOBBLE = [0, -0.8, 0.8, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5, -3.4, 3.4, -4.4, 4.4, -5.4, 5.4, -5.8, 5.8, 0];
+
+/* Waves: start, length and strength of each. Between them the box holds still for a moment. */
+const WAVES = [
+  { at: 0.6, len: 0.9, turn: 1.8 },
+  { at: 2.3, len: 1.25, turn: 3.4 },
+  { at: 4.1, len: 1.6, turn: 6 },
+];
+const SHAKE = (() => {
+  const times: number[] = [];
+  const rotate: number[] = [];
+  const scale: number[] = [];
+  const add = (t: number, r: number, s: number) => {
+    times.push((t - T.wobble) / (T.hush - T.wobble));
+    rotate.push(r);
+    scale.push(s);
+  };
+  WAVES.forEach((w) => {
+    const swings = Math.round(w.len / 0.075);
+    for (let i = 0; i <= swings; i++) {
+      const k = i / swings;
+      const strength = Math.sin(Math.PI * Math.min(1, k ** 0.8)); // swells, then settles
+      add(w.at + k * w.len, i % 2 ? w.turn * strength : -w.turn * strength, 1 + (w.turn / 100) * strength);
+    }
+  });
+  times[times.length - 1] = 1;
+  return { times, rotate, scale };
+})();
 
 /* Figma «Ceremony B — opened (photo)». Stickers land where the mockup has them: some around the photo,
    some behind the button. */
@@ -126,14 +154,15 @@ export function Opened({ onNext, onClose }: Props) {
   const [ready, setReady] = useState(reduce);
   useTimeline(
     [
-      [T.wobble, () => sound.roll()],
-      [T.lid, () => sound.tada()],
+      [0, () => sound.music.play('gift')],
       [T.lid + 0.02, () => sound.pageTurn()],
       ...[0, 2, 4, 6, 8, 10].map((i): [number, () => void] => [T.jump + i * 0.06, () => sound.pop()]),
       [T.button, () => setReady(true)],
     ],
     !reduce,
   );
+  // reduced motion shows the opened gift at once: join the music at its soft part
+  useTimeline([[0, () => sound.music.play('gift', GIFT_PEAK + 0.6)]], reduce);
 
   return (
     <Stage
@@ -217,8 +246,8 @@ function usePlace(stage: RefObject<HTMLDivElement | null>, floor: RefObject<HTML
 }
 
 const wobble = {
-  animate: { rotate: WOBBLE },
-  transition: { duration: T.hush - T.wobble, delay: T.wobble, ease: 'linear' as const },
+  animate: { rotate: SHAKE.rotate, scale: SHAKE.scale },
+  transition: { duration: T.hush - T.wobble, delay: T.wobble, times: SHAKE.times, ease: 'linear' as const },
 };
 const boxClass = 'absolute left-1/2 size-[224px] max-w-none -translate-1/2';
 
@@ -237,6 +266,12 @@ function GiftBox() {
   );
 }
 
+/* With every wave the confetti squeezes out a little further */
+const PEEK = [0.78, 0.88, 0.88, 0.97, 0.97, 1.05, 1.5];
+const PEEK_TIMES = [WAVES[0].at, WAVES[0].at + 0.6, WAVES[1].at, WAVES[1].at + 0.8, WAVES[2].at, T.hush, T.lid + 0.15].map(
+  (t) => (t - T.wobble) / (T.lid + 0.15 - T.wobble),
+);
+
 /** The lid with its bow, and confetti peeking out from under it while the box can hardly hold it in. */
 function GiftLid() {
   return (
@@ -248,8 +283,8 @@ function GiftLid() {
             className={`absolute top-1/2 left-1/2 -translate-1/2 ${p.round ? 'size-2 rounded-full' : 'h-3.5 w-1.5 rounded-[2px]'}`}
             style={{ background: p.color }}
             initial={{ x: p.x * 0.78, y: p.y * 0.78, rotate: p.turn }}
-            animate={{ x: [p.x * 0.78, p.x, p.x * 1.6], y: [p.y * 0.78, p.y, p.y * 1.6], opacity: [1, 1, 0] }}
-            transition={{ duration: 2.1, delay: 0.75, times: [0, 0.86, 1], ease: 'easeOut' }}
+            animate={{ x: PEEK.map((k) => p.x * k), y: PEEK.map((k) => p.y * k), opacity: [1, 1, 1, 1, 1, 1, 0] }}
+            transition={{ duration: T.lid + 0.15 - T.wobble, delay: T.wobble, times: PEEK_TIMES, ease: 'easeOut' }}
           />
         ))}
       </motion.div>

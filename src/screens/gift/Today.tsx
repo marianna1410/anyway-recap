@@ -57,7 +57,7 @@ export function Today({ state, go }: { state: TodayState; go: (s: GiftScreen) =>
 
   return (
     <div className="flex h-full flex-col">
-      <main className="scroll-quiet flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-1 pb-4" inert={state === 'sheet'}>
+      <main className="scroll-quiet flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pb-4" style={{ paddingTop: 'var(--today-top, 4px)' }} inert={state === 'sheet'}>
         <header className="flex h-[62px] shrink-0 items-start justify-between">
           <div className="flex flex-col gap-1">
             <h1 className="text-title text-ink">Hi, Monika</h1>
@@ -107,7 +107,7 @@ function Habit({ name, why, done, spark, ref }: { name: string; why: string; don
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h2 className="text-subheading text-ink">{name}</h2>
-        <p className="text-caption text-balance text-muted">{why}</p>
+        <p className="text-caption text-muted">{why}</p>
       </div>
       <span className="grid size-11 shrink-0 place-items-center" aria-hidden="true">
         <MoreIcon />
@@ -169,8 +169,8 @@ function CoachMark({ height, checked, onCheck }: { height: number; checked: bool
   const reduce = useReducedMotion();
   const pulse = (delay: number) =>
     reduce ? {} : { animate: { scale: [0.86, 1.1, 0.86] }, transition: { duration: 1.8, delay, ease: EASE_IN_OUT, repeat: Infinity } };
-  // the first habit card sits 186 px below the top of the app area
-  const top = 'calc(var(--screen-top) + 186px)';
+  // the first habit card sits 182 px below the top padding of Today
+  const top = 'calc(var(--screen-top) + var(--today-top, 4px) + 182px)';
   return (
     <motion.div
       className="pointer-events-auto absolute inset-0 overflow-hidden"
@@ -262,7 +262,7 @@ function GiftOnTheRoad() {
           animate={reduce ? undefined : { x: ['0%', '0%', '4.4%', '4.4%', '0%', '0%'], y: ['0%', '0%', '3%', '3%', '0%', '0%'] }}
           transition={act(LOOK)}
         >
-          <Part src={sheetEyes} origin={[110, 62, ...box]} move={{ scale: [1, 1, 1.22, 1.22, 1, 1] }} transition={act(GASP)} />
+          <Part src={sheetEyes} origin={[110, 62, ...box]} move={{ scale: [1, 1, 1.07, 1.07, 1, 1] }} transition={act(GASP)} />
           <Part src={sheetSmile} move={{ opacity: [1, 1, 0, 0, 1, 1] }} transition={act(GASP, 'linear')} />
           <motion.svg
             className="absolute inset-0 size-full"

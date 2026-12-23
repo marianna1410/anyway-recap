@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { unlockAudio } from '../audio/sound';
+import { sound, unlockAudio } from '../audio/sound';
 import { ScreenPortal } from '../components/Device';
 import { EASE_OUT } from '../motion/kit';
 import { Opened, Road, Wrapped } from '../screens/gift/Ceremony';
@@ -31,12 +31,21 @@ export function GiftPrototype({ start, onExit }: { start: GiftScreen; onExit: ()
   const reduce = useReducedMotion();
   const onToday = screen === 'today' || screen === 'sheet' || screen === 'card';
 
-  useEffect(() => void preloadGift(), []);
+  useEffect(() => {
+    void preloadGift();
+    void sound.music.load('gift');
+  }, []);
+
+  // the music starts with the unwrapping and goes on over the last screen
+  const musical = screen === 'gift' || screen === 'road';
+  useEffect(() => (musical ? () => sound.music.stop(1.4) : undefined), [musical]);
 
   const go = useCallback((s: GiftScreen) => {
     unlockAudio();
     // never start unwrapping before the lid is there to cover the box
-    if (s === 'gift') void preloadGift().then(() => setScreen(s));
+    // (the music gets up to 2.5 s; later than that it joins on the way)
+    const track = Promise.race([sound.music.load('gift'), new Promise((r) => setTimeout(r, 2500))]);
+    if (s === 'gift') void Promise.all([preloadGift(), track]).then(() => setScreen(s));
     else setScreen(s);
   }, []);
 

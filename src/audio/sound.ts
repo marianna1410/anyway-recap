@@ -4,6 +4,7 @@
  * The on/off choice is remembered in localStorage.
  */
 import outroTrackUrl from '../assets/audio/goblin-king-outro.mp3';
+import giftTrackUrl from '../assets/audio/tomorrow-gift.mp3';
 import * as voices from './voices';
 import type { Voice } from './voices';
 
@@ -34,8 +35,10 @@ export function setSoundOn(on: boolean) {
   } catch {
     /* storage unavailable: keep the choice for this visit */
   }
-  if (on) unlockAudio();
-  else stopMusic(0.4);
+  if (on) {
+    unlockAudio();
+    startMusic();
+  } else fadeMusic(0.4);
   listeners.forEach((l) => l(on));
 }
 
@@ -60,46 +63,57 @@ export function unlockAudio() {
     tone.frequency.value = 6500;
     master.connect(tone).connect(ctx.destination);
     noise = voices.makeNoise(ctx);
-    loadTrack();
   }
   if (ctx.state === 'suspended') void ctx.resume();
 }
 
 /*
- * Outro music: "The Path of the Goblin King" by Kevin MacLeod (incompetech.com), CC BY 4.0.
- * A 24 s excerpt from 0:16, faded in and out (src/assets/audio). It loads quietly after Start,
- * plays low under the outro like background music and fades out when the outro is left.
+ * Music, both CC BY 4.0 (credits in README):
+ *   outro: "The Path of the Goblin King" by Kevin MacLeod, 24 s from 0:16, low like background music.
+ *   gift:  "Tomorrow" by Scott Buckley, from 1:28 to the end. Its loudest moment comes GIFT_PEAK seconds in.
+ * A track belongs to a moment on screen: if it loads late, or sound is switched off and on again, it joins
+ * at the point it would have reached by then, so it never drifts away from the picture.
  */
-const MUSIC_LEVEL = 0.45;
-let track: AudioBuffer | null = null;
-let trackLoading: Promise<void> | null = null;
+export const GIFT_PEAK = 5.97;
+const TRACKS = {
+  outro: { url: outroTrackUrl, level: 0.45, fadeIn: 0.8 },
+  gift: { url: giftTrackUrl, level: 0.6, fadeIn: 0.05 },
+};
+type TrackName = keyof typeof TRACKS;
+const buffers: Partial<Record<TrackName, AudioBuffer>> = {};
+const loading: Partial<Record<TrackName, Promise<void>>> = {};
 let music: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
-let musicWanted = false;
+let wanted: { name: TrackName; since: number } | null = null;
 
-function loadTrack() {
-  if (trackLoading || !ctx) return;
+function loadTrack(name: TrackName): Promise<void> {
+  if (!ctx) return Promise.resolve();
   const c = ctx;
-  trackLoading = fetch(outroTrackUrl)
+  return (loading[name] ??= fetch(TRACKS[name].url)
     .then((r) => r.arrayBuffer())
     .then((data) => c.decodeAudioData(data))
     .then((buffer) => {
-      track = buffer;
+      buffers[name] = buffer;
     })
     .catch(() => {
-      trackLoading = null; // try again on the next gesture
-    });
+      delete loading[name]; // try again on the next gesture
+    }));
 }
 
 function startMusic() {
-  if (!musicWanted || !enabled || !ctx || !master || !track || music) return;
+  if (!wanted || !enabled || !ctx || !master || music) return;
+  const { name, since } = wanted;
+  const buffer = buffers[name];
+  if (!buffer) return;
+  const offset = Math.max(0, (performance.now() - since) / 1000);
+  if (offset >= buffer.duration) return;
   const src = ctx.createBufferSource();
-  src.buffer = track;
+  src.buffer = buffer;
   const gain = ctx.createGain();
   const t = ctx.currentTime + 0.02;
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.linearRampToValueAtTime(MUSIC_LEVEL, t + 0.8);
+  gain.gain.linearRampToValueAtTime(TRACKS[name].level, t + (offset > 0.3 ? 0.4 : TRACKS[name].fadeIn));
   src.connect(gain).connect(master);
-  src.start(t);
+  src.start(t, offset);
   const current = { src, gain };
   music = current;
   src.onended = () => {
@@ -107,17 +121,19 @@ function startMusic() {
   };
 }
 
-function playMusic() {
-  musicWanted = true;
-  if (track) startMusic();
-  else {
-    loadTrack();
-    void trackLoading?.then(startMusic);
-  }
+function playMusic(name: TrackName, from = 0) {
+  if (music) fadeMusic(0.2);
+  wanted = { name, since: performance.now() - from * 1000 };
+  startMusic();
+  if (!buffers[name]) void loadTrack(name).then(startMusic);
 }
 
 function stopMusic(fade = 0.6) {
-  musicWanted = false;
+  wanted = null;
+  fadeMusic(fade);
+}
+
+function fadeMusic(fade: number) {
   if (!ctx || !music) return;
   const { src, gain } = music;
   music = null;
@@ -140,8 +156,6 @@ export const sound = {
   tick: () => play(voices.tick),
   pop: () => play(voices.pop),
   pageTurn: () => play(voices.pageTurn),
-  roll: () => play(voices.roll),
-  tada: () => play(voices.tada),
   chord: () => play(voices.chord),
-  music: { play: playMusic, stop: stopMusic },
+  music: { load: loadTrack, play: playMusic, stop: stopMusic },
 };
